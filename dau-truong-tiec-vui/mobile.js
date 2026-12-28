@@ -42,7 +42,7 @@ link.on('msg', function (d) {
 });
 // Vẽ lại mà không mất chữ đang gõ
 function keep(f) { var n = $('#name'); if (n) form.name = n.value; if (document.activeElement === n && n) return; f(); }
-var MSG = { connecting: 'Đang nối với tivi…', retry: 'Mất kết nối, đang nối lại…', blocked: 'Chưa nối được. Kiểm tra điện thoại và tivi có chung Wi-Fi không, thử tắt 4G.', noroom: 'Không thấy phòng này. Quét lại mã QR trên tivi nhé.', full: 'Phòng đã đủ 12 điện thoại rồi.', out: 'Bạn đã được mời ra khỏi phòng.', unsupported: 'Trình duyệt này không hỗ trợ. Hãy mở bằng Safari hoặc Chrome.', nolib: 'Chưa tải được phần kết nối. Kiểm tra mạng rồi tải lại trang.', idle: '' };
+var MSG = { connecting: 'Đang nối với tivi…', retry: 'Mất kết nối, đang nối lại…', blocked: 'Chưa nối được. Kiểm tra điện thoại và tivi có chung Wi-Fi không, thử tắt 4G.', noroom: 'Không thấy phòng này trên tivi', full: 'Phòng đã đủ 12 điện thoại rồi.', out: 'Bạn đã được mời ra khỏi phòng.', unsupported: 'Trình duyệt này không hỗ trợ. Hãy mở bằng Safari hoặc Chrome.', nolib: 'Chưa tải được phần kết nối. Kiểm tra mạng rồi tải lại trang.', idle: '' };
 function bar() { document.body.className = joined && me ? me.team : ''; $('#top').innerHTML = joined && me ? '<span>' + esc(me.avatar) + '</span><b>' + (me.star ? '👑 ' : '') + esc(me.name) + '</b><i>' + (status === 'open' ? '🟢 ' : '🟠 ') + esc(link.room) + '</i>' : '<span>🎪</span><b>Đấu trường tiệc vui</b><i>' + esc(link.room) + '</i>'; }
 function send(d) { wake(); return link.send(d); }
 // Nút bấm ăn ngay lúc chạm
@@ -50,15 +50,18 @@ function press(b, f) { if (!b) return; var last = 0; function go(e) { if (b.disa
 
 function draw() {
   app.className = '';
-  if (!link.room) return askRoom();
-  if (status !== 'open') { app.innerHTML = '<div class="mid"><div class="av">' + (/full|out|noroom|blocked|unsup|nolib/.test(status) ? '😿' : '🛰️') + '</div><h1>' + esc(MSG[status] || 'Đang nối…') + '</h1>' + (/out|full|noroom|blocked/.test(status) ? '<p><button class="btn re">Thử lại</button></p>' : '') + '</div>'; var r = $('.re'); if (r) r.onclick = function () { link.start(link.room); }; return; }
+  if (!link.room || page === 'room') return page === 'room' && $('#rm') ? 0 : askRoom();
+  if (status !== 'open') { app.innerHTML = '<div class="mid"><div class="av">' + (/full|out|noroom|blocked|unsup|nolib/.test(status) ? '😿' : '🛰️') + '</div><h1>' + esc(MSG[status] || 'Đang nối…') + '</h1>' + (status === 'noroom' ? '<p>Mã vừa dùng: <b>' + esc(link.room) + '</b>. Xem mã đang hiện trên màn hình chính rồi nhập lại, hoặc quét lại mã QR.</p><p><button class="btn nw">NHẬP MÃ KHÁC</button></p>' + MAIN : /out|full|blocked/.test(status) ? '<p><button class="btn re">Thử lại</button></p>' : '') + '</div>'; var nw = $('.nw'); if (nw) nw.onclick = function () { link.stop(); askRoom(); }; var r = $('.re'); if (r) r.onclick = function () { link.start(link.room); }; return; }
   if (page === 'list') return listPage();
   if (!joined) { page = 'form'; return formPage(); }
   page = 'play'; (V[view.k] || V.wait)();
 }
+// Mã do tivi tạo có đúng 4 ký tự, không bao giờ có 0, 1, O, I, L
+var MAIN = '<p class="mainlink">Đang mở trên tivi hoặc máy tính để chơi? <a href="index.html">Mở màn hình chính</a></p>';
 function askRoom() {
-  app.innerHTML = '<div class="mid"><div class="av">📺</div><h1>Nhập mã phòng trên tivi</h1><p style="width:100%"><input class="t" id="rm" maxlength="6" autocapitalize="characters" autocomplete="off" style="text-align:center;font-size:36px;letter-spacing:8px"></p><p style="width:100%"><button class="btn go">VÀO PHÒNG</button></p></div>';
-  $('.go').onclick = function () { var v = $('#rm').value.trim(); if (v.length < 4) return; room = v.toUpperCase(); link.start(v); bar(); draw(); };
+  page = 'room';
+  app.innerHTML = '<div class="mid"><div class="av">📺</div><h1>Nhập mã phòng trên tivi</h1><p style="width:100%"><input class="t" id="rm" maxlength="4" autocapitalize="characters" autocomplete="off" style="text-align:center;font-size:36px;letter-spacing:8px"></p><p style="width:100%"><button class="btn go">VÀO PHÒNG</button></p><p class="err"></p>' + MAIN + '</div>';
+  $('.go').onclick = function () { var v = $('#rm').value.trim().toUpperCase(); if (!/^[A-HJKMNP-Z2-9]{4}$/.test(v)) { $('.err').textContent = 'Mã phòng có 4 ký tự và không có số 0, số 1, chữ O, I, L. Bạn xem lại trên tivi nhé.'; return; } room = v; page = 'form'; try { joined = sessionStorage.getItem('dttv-in') === v; } catch (e) {} link.hello(hello()); link.start(v); bar(); draw(); };
 }
 function formPage() {
   var ro = info && info.roster || [], av = info && info.avatars || ['🦄', '🐰', '🐯', '🐼', '🦊', '🐸', '🐵'], tk = {}; (info && info.taken || []).forEach(function (t) { if (t[1] !== link.slot) tk[t[0]] = 1; });

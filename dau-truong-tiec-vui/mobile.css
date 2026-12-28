@@ -22,3 +22,4 @@ input.t,textarea,select{width:100%;background:#fff;color:#3a1a6e;font-size:21px;
 #flash{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;opacity:0;z-index:9;display:flex;align-items:center;justify-content:center;text-align:center;font-size:32px;line-height:1.2;padding:24px;text-shadow:0 3px 0 #0005}#flash.on{animation:fl var(--t,.5s)}@keyframes fl{0%,70%{opacity:.94}100%{opacity:0}}
 .pulse{animation:pu .5s infinite alternate}@keyframes pu{to{filter:brightness(1.18)}}
 @media (orientation:landscape){.four{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}.mid .av{font-size:60px}}
+.mainlink{margin-top:26px}.mainlink a{color:#ffd23f}.err{color:#ffd23f}
