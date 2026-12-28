@@ -1,0 +1,23 @@
+/* Hình SVG dùng trên cả tivi và điện thoại. */
+(function () {
+'use strict';
+var G = window.G = window.G || {};
+function svg(bg, inner) { return '<svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><rect width="200" height="140" fill="' + bg + '"/>' + inner + '</svg>'; }
+G.HINH = {
+  chay: svg('#8fe0ff', '<circle cx="164" cy="28" r="16" fill="#ffe066"/><path d="M0 74q50-26 100-8t100-6v80H0z" fill="#7ed67e"/><path d="M0 96h200v44H0z" fill="#f0764f"/><path d="M0 116h200" stroke="#fff" stroke-width="4"/><g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M44 74v50M96 74v50"/></g><rect x="36" y="66" width="68" height="16" rx="4" fill="#fff"/><path d="M48 66h14l-6 16H42zM76 66h14l-6 16H70z" fill="#ff4d5e"/><path d="M34 60Q72 -6 126 46" fill="none" stroke="#8a4dff" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 13"/><path d="M142 60l-25-3 15-18z" fill="#8a4dff"/>'),
+  lao: svg('#58b9ff', '<g fill="#fff"><ellipse cx="38" cy="36" rx="24" ry="10"/><ellipse cx="46" cy="28" rx="13" ry="11"/><ellipse cx="166" cy="62" rx="22" ry="9"/></g><path d="M0 108q60-14 200 0v32H0z" fill="#5cc96a"/><path d="M20 126q70-116 156-60" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round"/><g transform="rotate(-24 104 60)"><path d="M44 60h112" stroke="#7a3a12" stroke-width="10" stroke-linecap="round"/><path d="M44 60h112" stroke="#ffd34d" stroke-width="5" stroke-linecap="round"/><path d="M92 60h22" stroke="#ff4d5e" stroke-width="10"/><path d="M154 53l24 7-24 7z" fill="#eef2fb" stroke="#66708f" stroke-width="2"/><path d="M44 60l-14-11h20l12 11-12 11H30z" fill="#ff8fb8"/></g>'),
+  boi: svg('#2fb4ef', '<path d="M0 26q25-13 50 0t50 0 50 0 50 0V0H0z" fill="#c9f1ff"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"><path d="M12 62q12-8 24 0t24 0M138 52q12-8 24 0t24 0M20 122q12-8 24 0t24 0M124 118q12-8 24 0t24 0"/></g><path d="M0 92h200" stroke="#ff4d5e" stroke-width="9" stroke-dasharray="18 14"/><ellipse cx="82" cy="76" rx="46" ry="15" fill="#ffae00"/><path d="M96 70Q112 22 146 44" fill="none" stroke="#ffa9cb" stroke-width="15" stroke-linecap="round"/><circle cx="132" cy="70" r="25" fill="#ffa9cb"/><path d="M107 66a25 25 0 0150 0z" fill="#ff4d5e"/><g fill="#9fe9ff" stroke="#263055" stroke-width="4"><circle cx="128" cy="73" r="8"/><circle cx="146" cy="73" r="8"/></g>'),
+  chem: svg('#6b4fd8', '<g fill="#7d62ea"><path d="M100 70L0 20V0h40zM100 70L90 0h50zM100 70L200 10v50zM100 70L200 110v30h-40zM100 70L110 140H60zM100 70L0 120V70z"/></g><g transform="rotate(-18 100 74)"><path d="M58 66a42 42 0 0184 0z" fill="#37b34a"/><path d="M64 66a36 36 0 0172 0z" fill="#ff5468"/><path d="M58 84a42 42 0 0084 0z" fill="#37b34a"/><path d="M64 84a36 36 0 0072 0z" fill="#ff5468"/><g fill="#3a1a28"><ellipse cx="84" cy="52" rx="3" ry="5"/><ellipse cx="102" cy="46" rx="3" ry="5"/><ellipse cx="119" cy="54" rx="3" ry="5"/><ellipse cx="90" cy="100" rx="3" ry="5"/><ellipse cx="110" cy="102" rx="3" ry="5"/></g></g><path d="M8 116Q96 84 194 22 110 98 8 116z" fill="#fff"/><path d="M8 116Q96 90 194 22" stroke="#6ff0ff" stroke-width="4" fill="none"/><g fill="#ff7f90"><circle cx="40" cy="58" r="6"/><circle cx="160" cy="96" r="7"/><circle cx="150" cy="118" r="4"/><circle cx="52" cy="36" r="4"/></g>')
+};
+G.HUY = function (h) {
+  var c = [0, ['#ffd23c', '#fff0a0', '#b97f00'], ['#cfd8e6', '#f7faff', '#74819c'], ['#e59a5a', '#ffd9b5', '#8f4a18']][h];
+  return '<svg class="huy" viewBox="0 0 60 76" xmlns="http://www.w3.org/2000/svg"><path d="M10 0h14l12 34-13 4z" fill="#ff4d5e"/><path d="M50 0H36L24 34l13 4z" fill="#2f86ff"/><circle cx="30" cy="50" r="23" fill="' + c[0] + '" stroke="' + c[2] + '" stroke-width="3"/><circle cx="30" cy="50" r="16" fill="' + c[1] + '"/><g fill="' + c[2] + '"><ellipse cx="30" cy="55" rx="7" ry="6"/><ellipse cx="21" cy="48" rx="2.8" ry="4"/><ellipse cx="27" cy="43" rx="2.8" ry="4"/><ellipse cx="33.500" cy="43" rx="2.8" ry="4"/><ellipse cx="39.500" cy="48" rx="2.8" ry="4"/></g></svg>';
+};
+G.MON = {
+  chay: { ten: 'Chạy vượt rào 110m', ngan: 'Vượt rào', huong: ['Lắc điện thoại thật nhanh để chạy', 'Tới rào thì hất lên, hoặc bấm nút NHẢY'], nhac: 'dua' },
+  lao: { ten: 'Ném lao siêu đẳng', ngan: 'Ném lao', huong: ['Lắc nhanh 5 giây để lấy đà', 'Vung mạnh tay ra trước để phóng lao'], nhac: 'lao' },
+  boi: { ten: 'Bơi lội tiếp sức', ngan: 'Bơi tiếp sức', huong: ['Quạt tay hoặc xoay cổ tay liên tục', 'Chạm thành bể thì bạn kế tiếp nhảy xuống'], nhac: 'boi' },
+  chem: { ten: 'Chém hoa quả siêu tốc', ngan: 'Chém quả', huong: ['Vung tay hoặc vuốt màn hình để chém', 'Thấy bom thì đừng chém nhé'], nhac: 'chem' }
+};
+G.MON_IDS = ['chay', 'lao', 'boi', 'chem'];
+})();

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giãn gân giãn cốt cùng bé</title>
+<link rel="stylesheet" href="../chung/font.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="san">
+  <canvas id="c"></canvas>
+  <section id="sanh">
+    <h1>Giãn gân giãn cốt cùng bé</h1>
+    <div id="vao">
+      <div id="qr"></div>
+      <div id="ma">Đang mở phòng…</div>
+      <div id="buoc">Quét mã bằng điện thoại,<br>rồi bấm Bật cảm biến</div>
+    </div>
+    <div id="nguoi"></div>
+    <div id="tro">
+      <button data-g="0"><canvas width="450" height="250"></canvas><b>Chèo thuyền<br>vượt thác</b><span>Xoay eo, nghiêng người</span></button>
+      <button data-g="1"><canvas width="450" height="250"></canvas><b>Hứng sao<br>trên cao</b><span>Chạy ngang, bật nhảy</span></button>
+      <button data-g="2"><canvas width="450" height="250"></canvas><b>Động tác<br>nhanh</b><span>Vươn, cúi, lắc</span></button>
+    </div>
+    <div id="phu"><button data-g="3">Thử tín hiệu và độ trễ</button><button id="to">Toàn màn hình</button></div>
+    <p id="bao"></p>
+  </section>
+  <button id="thoat" hidden>Về sảnh</button>
+</div>
+<script src="../chung/ketnoi.js"></script>
+<script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="games.js"></script>
+<script src="tv.js"></script>
+</body>
+</html>

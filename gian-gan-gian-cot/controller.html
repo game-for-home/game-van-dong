@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tay cầm: Giãn gân giãn cốt cùng bé</title>
+<link rel="stylesheet" href="../chung/font.css">
+<link rel="stylesheet" href="controller.css">
+</head>
+<body>
+<main id="vao">
+  <h1>Giãn gân giãn cốt cùng bé</h1>
+  <label class="phong">Mã phòng <input id="ma" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB3K"></label>
+  <div class="nhay">
+    <b>Độ nhạy</b>
+    <input id="muc" type="range" min="0" max="4" step="1" value="0" aria-label="Độ nhạy">
+    <div class="hai"><span>Dễ<br>cho bé 6 tuổi</span><span>Vừa<br>cho người lớn</span></div>
+  </div>
+  <button id="bat">BẬT CẢM BIẾN<br>&amp; THAM GIA</button>
+  <p id="loi" role="alert"></p>
+  <p class="nho">Cầm chắc máy bằng hai tay, đứng cách tivi 2 mét, dọn đồ quanh chân.</p>
+</main>
+<main id="choi" hidden>
+  <div id="ai"><img id="hinh" alt=""><div><div id="ten"></div><div id="tt"></div></div></div>
+  <div id="viec"></div>
+  <div id="den"><i data-k="trai">Trái</i><i data-k="phai">Phải</i><i data-k="nhay">Nhảy</i><i data-k="cao">Cao</i><i data-k="thap">Thấp</i><i data-k="lac">Lắc</i></div>
+  <div id="thanh"><u></u></div>
+  <div id="chon">
+    <button data-g="0">Chèo thuyền vượt thác</button>
+    <button data-g="1">Hứng sao trên cao</button>
+    <button data-g="2">Động tác nhanh</button>
+    <button data-g="3" class="phu">Thử tín hiệu</button>
+  </div>
+  <div id="trong"><button id="lai">Đặt lại tư thế cầm</button><button id="ve" class="phu">Giữ để về sảnh</button></div>
+</main>
+<script src="../chung/ketnoi.js"></script>
+<script src="../chung/cambien.js"></script>
+<script src="art.js"></script>
+<script src="dongtac.js"></script>
+<script src="controller.js"></script>
+</body>
+</html>

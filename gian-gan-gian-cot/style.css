@@ -1,0 +1,23 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #2a86bd; }
+#san { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; font: 700 26px/1.15 'Baloo 2', sans-serif; color: #3d2350; overflow: hidden; }
+#c { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; }
+#sanh h1 { position: absolute; left: 0; right: 0; top: 14px; margin: 0; text-align: center; font-size: 66px; line-height: 1.1; color: #fff; text-shadow: 0 4px 0 #d9583e, 0 6px 18px rgba(60, 20, 80, .45); }
+#vao { position: absolute; left: 34px; top: 112px; width: 356px; height: 520px; text-align: center; padding: 20px; border-radius: 40px; background: linear-gradient(rgba(255, 255, 255, .82), rgba(255, 255, 255, .6)); border: 3px solid rgba(255, 255, 255, .95); box-shadow: 0 14px 34px rgba(30, 60, 100, .28); }
+#qr { width: 304px; height: 304px; margin: 0 auto; padding: 12px; background: #fff; border-radius: 24px; } #qr img, #qr canvas { width: 280px; height: 280px; }
+#ma { font-size: 36px; margin: 10px 0 4px; } #ma i { font-style: normal; color: #d9413a; letter-spacing: 4px; }
+#buoc { font-size: 26px; }
+#nguoi { position: absolute; left: 414px; top: 112px; width: 832px; height: 158px; display: flex; justify-content: space-between; }
+#nguoi div { width: 197px; height: 158px; border-radius: 32px; text-align: center; font-size: 26px; padding-top: 6px; background: rgba(255, 255, 255, .4); border: 3px dashed rgba(255, 255, 255, .9); color: #fff; text-shadow: 0 2px 4px rgba(20, 60, 100, .7); }
+#nguoi div.co { background: rgba(255, 255, 255, .88); border: 3px solid #fff; text-shadow: none; } #nguoi div.rot { opacity: .55; }
+#nguoi img { height: 100px; display: block; margin: 0 auto -2px; } #nguoi em { font-style: normal; display: block; font-size: 60px; line-height: 92px; }
+#tro { position: absolute; left: 414px; top: 288px; width: 832px; display: flex; justify-content: space-between; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; padding: 0; }
+#tro button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: 266px; height: 344px; border-radius: 36px; background: #fff; border: 7px solid #fff; box-shadow: 0 12px 26px rgba(30, 60, 100, .3); transition: transform .15s; }
+#tro canvas { display: block; width: 252px; height: 140px; border-radius: 28px 28px 10px 10px; } #tro b { display: block; font-size: 36px; line-height: 1.05; margin-top: 12px; } #tro span { display: block; font-size: 23px; margin-top: 8px; color: #7a4e8c; white-space: nowrap; }
+#phu button, #thoat { height: 58px; padding: 0 28px; border-radius: 29px; background: rgba(255, 255, 255, .9); border: 5px solid transparent; font-size: 26px; }
+#phu { position: absolute; right: 34px; top: 648px; } #phu button { margin-left: 16px; }
+#bao { position: absolute; left: 34px; top: 646px; width: 640px; margin: 0; font-size: 24px; color: #fff; text-shadow: 0 2px 5px rgba(20, 50, 20, .95), 0 0 3px rgba(20, 50, 20, .9); }
+button:focus, button:hover { outline: none; } #tro button.on { border-color: #ffc21c; transform: scale(1.05); } #phu button.on, #thoat:hover, #thoat:focus { background: #ffd52e; border-color: #fff; }
+#thoat { position: absolute; left: 22px; top: 18px; opacity: .9; }

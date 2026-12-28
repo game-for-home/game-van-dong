@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff6f9f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tay cầm của Tũn</title>
+<link rel="stylesheet" href="../chung/font.css">
+<link rel="stylesheet" href="dienthoai.css">
+</head>
+<body>
+<header>
+  <b id="ten">Góc vui chơi của Tũn</b><span id="mang">Chưa nối</span>
+</header>
+
+<section id="vao" class="man hien">
+  <svg class="minhhoa" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#fff" opacity=".35"/><g class="lac"><rect x="66" y="34" width="68" height="124" rx="14" fill="#3f2d5e"/><rect x="73" y="44" width="54" height="100" rx="8" fill="#8fe0ff"/><path d="M100 70l8 17 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" fill="#fff"/></g></svg>
+  <h1 id="tieude">Sẵn sàng chưa?</h1>
+  <p id="loinhan">Cầm chắc điện thoại, đứng cách tivi khoảng 2 mét và nhìn quanh xem có vướng gì không nhé.</p>
+  <label id="oMa" hidden>Nhập mã phòng trên tivi<input id="ma" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+  <button id="batdau" class="to">BẬT CẢM BIẾN &amp; BẮT ĐẦU</button>
+  <button id="khongcb" class="nho" hidden>Chơi bằng nút trên màn hình</button>
+</section>
+
+<section id="menu" class="man">
+  <h1 id="menuchu">Chọn trò chơi</h1>
+  <div class="dem">
+    <button data-k="trai" aria-label="Trái"><svg viewBox="0 0 60 60"><path d="M40 10L18 30l22 20z"/></svg></button>
+    <button data-k="ok" class="ok">OK</button>
+    <button data-k="phai" aria-label="Phải"><svg viewBox="0 0 60 60"><path d="M20 10l22 20-22 20z"/></svg></button>
+  </div>
+</section>
+
+<section id="choi" class="man">
+  <h1 id="viec"></h1>
+  <p id="cach"></p>
+  <div id="vung"></div>
+</section>
+
+<footer>
+  <button id="nhay" class="nho">Độ nhạy: Vừa</button>
+  <button id="canh" class="nho">Cầm thẳng lại</button>
+  <button id="dung" class="nho">Tạm dừng</button>
+</footer>
+<script src="../chung/ketnoi.js"></script>
+<script src="../chung/cambien.js"></script>
+<script src="js/dongtac.js"></script>
+<script src="js/dienthoai.js"></script>
+</body>
+</html>

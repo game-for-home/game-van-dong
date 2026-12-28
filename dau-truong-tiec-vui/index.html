@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Đấu trường tiệc vui</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎪</text></svg>">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&subset=vietnamese&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg"><i></i></div>
+<div id="stage">
+  <div id="lobby" class="screen"></div>
+  <div id="play" class="screen" hidden>
+    <header id="bar">
+      <button class="btn round pink" id="home" title="Về sảnh">🏠</button>
+      <h2 id="gname"></h2>
+      <div id="tools"></div>
+      <button class="btn round cyan sound" title="Âm thanh">🔊</button>
+    </header>
+    <main id="game"></main>
+  </div>
+  <div id="modals"></div>
+  <canvas id="fx" width="960" height="540"></canvas>
+  <div id="emos"></div>
+  <div id="toast"></div>
+</div>
+<script src="ketnoi.js"></script>
+<script src="data.js"></script>
+<script src="tv.js"></script>
+</body>
+</html>
