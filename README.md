@@ -1,4 +1,4 @@
-# Góc vận động
+# Fun Walk
 
 Bốn game vận động chơi trên tivi, dùng điện thoại làm tay cầm:
 
