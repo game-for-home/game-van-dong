@@ -240,7 +240,7 @@ function focusables() {
 }
 addEventListener('keydown', function (e) {
   var k = e.keyCode, typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
-  if (k === 461 || k === 27) { e.preventDefault(); back(); return; }
+  if (k === 461 || k === 27) { e.preventDefault(); if (S.game && S.game.hush) setTimeout(function () { if (!S.game || !S.game.hush || !S.game.hush()) back(); }, 60); else back(); return; }
   if (S.game && S.game.key && !typing && !$('#modals .modal') && S.game.key(e)) { e.preventDefault(); return; }
   if (typing && (k === 37 || k === 39 || document.activeElement.tagName === 'TEXTAREA')) return;
   if (k === 13 && document.activeElement.classList.contains('pickable') && document.activeElement.tagName !== 'BUTTON') { document.activeElement.click(); return; }
@@ -737,6 +737,39 @@ function saveCup() { store.set('cup', S.cup); rebuild(); sendInfo(); }
 // ================================================================ 4. Kéo co tri thức
 (function () {
   var root, pos, st, topic = 'all', over, vocab = [], quiz, KEYS = { en: 'en', viet: 'viet', quiz: 'kids' }, BASE = [];
+  var way = '', swap = false, turnT, loop, held = {}, dpadAt = 0, padAt = -9999, FAST = 10000, ROUNDS = 12, ARR = ['▲', '▶', '◀', '▼'], KEYI = { 38: 0, 39: 1, 37: 2, 40: 3 }, PADI = { 3: 0, 1: 1, 2: 2, 0: 3 }, NAME = { blue: 'Đội Xanh', red: 'Đội Đỏ' };
+  function other(t) { return t === 'blue' ? 'red' : 'blue'; }
+  // Tay cầm và remote: đáp án trên trái = lên (Y), trên phải = phải (B), dưới trái = trái (X), dưới phải = xuống (A)
+  function pads() { var a = [], g = navigator.getGamepads ? navigator.getGamepads() : []; for (var i = 0; i < g.length; i++) if (g[i] && g[i].connected !== false) a.push(g[i]); return a; }
+  function dirs(g) {
+    var d = [0, 0, 0, 0], ax = g.axes, on = function (i) { return !!(g.buttons[i] && g.buttons[i].pressed); }, xy = function (x, y) { if (y < -.7) d[0] = 1; if (x > .7) d[1] = 1; if (x < -.7) d[2] = 1; if (y > .7) d[3] = 1; };
+    if (on(12)) d[0] = 1; if (on(15)) d[1] = 1; if (on(14)) d[2] = 1; if (on(13)) d[3] = 1; xy(ax[0] || 0, ax[1] || 0);
+    if (g.mapping !== 'standard') { xy(ax[6] || 0, ax[7] || 0); var h = ax[9]; if (h !== undefined && h !== 0 && h <= 1) { var q = Math.round((h + 1) * 3.5); if (q === 0) d[0] = 1; if (q === 2) d[1] = 1; if (q === 6) d[2] = 1; if (q === 4) d[3] = 1; } }
+    return d;
+  }
+  function hasPhone(t) { return phones().some(function (p) { return p.team === t; }); }
+  function padTeam(n) { return (n % 2 === 0) !== swap ? 'blue' : 'red'; }
+  function remoteTeam() { var n = pads().length; if (n > 1) return ''; if (n === 1) return other(padTeam(0)); if (hasPhone('blue') && hasPhone('red')) return ''; return (hasPhone('blue') ? 'red' : hasPhone('red') ? 'blue' : swap ? 'red' : 'blue'); }
+  function press(t, i) { if (way === 'turn') t = turnT; if (!t || over || !st || !st[t].open || performance.now() - st[t].at < 350 || $('#modals .modal')) return; answer(t, i, null); }
+  function poll() {
+    pads().forEach(function (g, n) {
+      var h = held[g.index] || (held[g.index] = {}), d = dirs(g);
+      d.forEach(function (x, i) { if (x) dpadAt = performance.now(); if (x && !h['d' + i]) hit(padTeam(n), i); h['d' + i] = x; });
+      Object.keys(PADI).forEach(function (b) { var x = !!(g.buttons[b] && g.buttons[b].pressed); if (x) padAt = performance.now(); if (x && !h[b]) hit(padTeam(n), PADI[b]); h[b] = x; });
+    });
+    if (over && $('.dev', root)) devices(); loop = requestAnimationFrame(poll);
+  }
+  function hit(t, i) { if (over) { var x = $('.dev .' + t, root); if (x) { x.classList.add('lit'); setTimeout(function () { x.classList.remove('lit'); }, 350); } } else press(t, i); }
+  function auto() { return pads().length || (hasPhone('blue') && hasPhone('red')) ? 'duo' : 'turn'; }
+  var picked = false, devKey = '';
+  function devices(force) {
+    if (!picked) way = auto(); var n = pads().length, key = [way, n, swap, hasPhone('blue'), hasPhone('red')].join(); if (key === devKey && !force) return; devKey = key;
+    $$('[data-way]', root).forEach(function (b) { b.className = 'btn ' + (b.dataset.way === way ? 'yellow' : 'cyan'); });
+    function dev(t) { var a = []; if (n && padTeam(0) === t) a.push('🎮 Tay cầm' + (n > 1 ? ' 1' : '')); if (n > 1 && padTeam(1) === t) a.push('🎮 Tay cầm 2'); if (remoteTeam() === t) a.push('Remote ▲ ▶ ◀ ▼'); if (hasPhone(t)) a.push('📱 Điện thoại'); return '<span class="' + t + '"><b>' + NAME[t] + ':</b> ' + (a.join(', ') || 'chưa có nút bấm') + '</span>'; }
+    $('.dev', root).innerHTML = way === 'turn' ? '<p>Chỉ cần <b>một remote</b>, hai đội chuyền tay nhau, mỗi đội một câu.<br>Đúng nhanh trong 10 giây kéo 2 nấc, đúng chậm kéo 1 nấc.</p>' :
+      dev('blue') + dev('red') + '<p>' + (n ? 'Tay cầm bấm phím chữ thập hoặc Y B X A, đúng vị trí mũi tên trên đáp án.' : 'Chưa thấy tay cầm. Bấm thử một nút trên tay cầm để tivi nhận.') + '</p>';
+    $('.sw', root).hidden = way === 'turn';
+  }
   Object.keys(D.VOCAB).forEach(function (k) { D.VOCAB[k].forEach(function (w) { vocab.push({ e: w[0], en: w[1], vi: w[2], g: k }); BASE.push(w); }); });
   var TOPICS = { all: '🎲 Trộn tất cả', en: '🔤 Tiếng Anh', math: '🔢 Toán', viet: '📚 Tiếng Việt', quiz: '💡 Đố vui' };
   function topics() { if (Bank.only()) { var has = function (k) { return Bank.mine().some(function (x) { return x.sec === k; }); }, own = S.mode === 'friends' ? (has('friends') ? ['quiz'] : []) : ['en', 'viet', 'quiz'].filter(function (t) { return has(KEYS[t]) && (t !== 'en' || eng()); }); if (own.length) return ['all'].concat(own); } return S.mode === 'friends' ? ['all', 'quiz', 'math'] : ['all'].concat(eng() ? ['en'] : [], ['math', 'viet', 'quiz']); }
@@ -761,8 +794,10 @@ function saveCup() { store.set('cup', S.cup); rebuild(); sendInfo(); }
   function fromTable(r) { return mk('<span>' + esc(r[0]) + '</span>', r[1], r.slice(2), { plain: r[0] }); }
   function menu() {
     clearTimers(); over = true; setView(null); if (topics().indexOf(topic) < 0) topic = 'all';
-    root.innerHTML = '<div class="tugmenu panel"><div class="art">' + ART.icons.tug() + '</div><h1>Chọn chủ đề câu hỏi</h1><div class="tp">' + topics().map(function (t) { return '<button class="btn ' + (t === topic ? 'yellow' : 'cyan') + '" data-t="' + t + '">' + TOPICS[t] + '</button>'; }).join('') + '</div><p>Trả lời đúng thì kéo dây một nấc. Kéo lệch 5 nấc là thắng!</p><p class="ks">📱 Điện thoại thành 4 nút lớn · 🖱️ Bấm thẳng trên màn hình · ⌨️ Đội Xanh 1-4, Đội Đỏ 7-0</p></div>';
-    $$('[data-t]', root).forEach(function (b) { b.onclick = function () { topic = b.dataset.t; begin(); }; }); $('.yellow', root).focus();
+    root.innerHTML = '<div class="tugmenu panel"><div class="art">' + ART.icons.tug() + '</div><h3>Chơi kiểu nào?</h3><div class="tp"><button class="btn" data-way="turn">🔁 Lần lượt từng đội</button><button class="btn" data-way="duo">⚡ Hai đội cùng lúc</button></div><div class="dev"></div><button class="btn small violet sw">⇄ Đổi nút bấm hai đội</button><h3>Chọn chủ đề để bắt đầu</h3><div class="tp">' + topics().map(function (t) { return '<button class="btn ' + (t === topic ? 'yellow' : 'cyan') + '" data-t="' + t + '">' + TOPICS[t] + '</button>'; }).join('') + '</div></div>';
+    $$('[data-t]', root).forEach(function (b) { b.onclick = function () { topic = b.dataset.t; begin(); }; });
+    $$('[data-way]', root).forEach(function (b) { b.onclick = function () { way = b.dataset.way; picked = true; devices(true); }; }); $('.sw', root).onclick = function () { swap = !swap; devices(true); };
+    devices(true); $('[data-t="' + topic + '"]', root).focus();
   }
   function begin() {
     pos = 0; over = false; st = { blue: { n: 0, ok: 0 }, red: { n: 0, ok: 0 } }; var c = crew();
@@ -770,39 +805,58 @@ function saveCup() { store.set('cup', S.cup); rebuild(); sendInfo(); }
     var marks = ''; for (var i = -5; i <= 5; i++) marks += '<i class="' + (i < 0 ? 'b' : i > 0 ? 'r' : 'c') + '" style="left:' + (960 + i * 90 - 14) + 'px"></i>';
     root.innerHTML = '<div class="field"><div class="cl"></div>' + marks + '<div class="mud"></div><svg class="rope" viewBox="0 0 2600 330"><path d="M-400 178q850 10 1700 4t1700-4" stroke="#8a5a24" stroke-width="20" fill="none"/><path d="M-400 178q850 10 1700 4t1700-4" stroke="#e0ad62" stroke-width="13" stroke-dasharray="22 7" fill="none"/><path d="M1300 174v88l-54-24z" fill="#ffd23f" stroke="#fff" stroke-width="4"/>' +
       [0, 1, 2].map(function (i) { var h = ['#3a2417', '#1d1a2b', '#6b3b1a'], g = i === 1; return '<g class="k" transform="translate(' + (980 - i * 175) + ' 92)">' + ART.kid('#2f7bff', h[i], g) + '</g><g class="k" transform="translate(' + (1620 + i * 175) + ' 92) scale(-1 1)">' + ART.kid('#ff4b4b', h[2 - i], !g) + '</g>'; }).join('') + '</svg></div><div class="split">' + side('blue', 'ĐỘI XANH') + side('red', 'ĐỘI ĐỎ') + '</div>';
-    move(); countdown(function () { A.whistle(); next('blue'); next('red'); });
+    move(); turnT = 'blue'; $('.split', root).className = 'split w-' + way; if (way === 'turn') rest('red');
+    countdown(function () { A.whistle(); next('blue'); if (way !== 'turn') next('red'); });
     setView(function () { return { k: 'tug', wait: 1 }; });
+  }
+  // Lượt chơi khi chỉ có một remote
+  function rest(t) { var x = $('section.' + t, root); x.classList.add('off'); $('.q', x).className = 'q'; $('.q', x).innerHTML = '<span>Chờ tới lượt…</span>'; $('.as', x).innerHTML = ''; st[t].open = false; }
+  function go(t) {
+    if (over) return; if (way !== 'turn') { next(t); return; }
+    if (t === 'red' && (Math.abs(pos) >= 5 || st.red.n >= ROUNDS)) { if (pos) win(pos < 0 ? 'blue' : 'red'); else win(''); return; }
+    turnT = other(t); rest(t); teamView(t); $('section.' + turnT, root).classList.remove('off'); A.flip(); next(turnT);
   }
   function move() { $('.rope', root).style.transform = 'translate3d(' + (-340 + pos * 90) + 'px,0,0)'; }
   function next(t) {
-    if (over) return; var s = st[t], ks = topics().filter(function (k) { return k !== 'all'; }), kind = topic === 'all' ? pick(eng() && !Bank.only() ? ks.concat('en') : ks) : topic; s.n++; s.q = MAKE[kind](); s.bad = {}; s.lock = {}; s.open = true;
-    var x = $('section.' + t, root); $('.q', x).innerHTML = s.q.q; $('.q', x).className = 'q' + (s.q.plain.length > 44 ? ' long' : '');
-    $('.as', x).innerHTML = ''; s.q.a.forEach(function (a, i) { var b = el('<button class="btn a' + i + (s.q.emo ? ' emo' : '') + (String(a).length > 14 ? ' long' : '') + '"><u>' + 'ABCD'[i] + '</u><span>' + esc(a) + '</span></button>'); b.onclick = function () { answer(t, i, null); }; $('.as', x).appendChild(b); });
+    if (over) return; var s = st[t], ks = topics().filter(function (k) { return k !== 'all'; }), kind = topic === 'all' ? pick(eng() && !Bank.only() ? ks.concat('en') : ks) : topic; s.n++; s.q = MAKE[kind](); s.bad = {}; s.lock = {}; s.open = true; s.at = performance.now();
+    var x = $('section.' + t, root); $('.q', x).innerHTML = s.q.q; $('.q', x).className = 'q' + (s.q.plain.length > 44 ? ' long' : ''); if (way === 'turn') $('.q', x).insertAdjacentHTML('beforeend', '<i class="fast"></i>');
+    var arrows = way === 'turn' || pads().some(function (_, n) { return padTeam(n) === t; }) || remoteTeam() === t;
+    $('.as', x).innerHTML = ''; s.q.a.forEach(function (a, i) { var b = el('<button class="btn a' + i + (s.q.emo ? ' emo' : '') + (String(a).length > 14 ? ' long' : '') + '"><u>' + (arrows ? ARR[i] : 'ABCD'[i]) + '</u><span>' + esc(a) + '</span></button>'); b.onclick = function () { answer(t, i, null); }; $('.as', x).appendChild(b); });
     if (s.q.say) Say.en(s.q.say, t); teamView(t);
   }
-  function vf(p) { var s = st[p.team]; return s.q ? { k: 'tug', q: s.q.plain, a: s.q.a, n: s.n, bad: Object.keys(s.bad).map(Number), open: s.open, emo: s.q.emo } : { k: 'tug', wait: 1 }; }
+  function vf(p) { var s = st[p.team]; return s.q && !(way === 'turn' && p.team !== turnT) ? { k: 'tug', q: s.q.plain, a: s.q.a, n: s.n, bad: Object.keys(s.bad).map(Number), open: s.open, emo: s.q.emo } : { k: 'tug', wait: 1 }; }
   function teamView(t) { S.view = vf; phones().forEach(function (p) { if (p.team === t) sendView(p.slot); }); }
   function answer(t, i, p) {
-    var s = st[t], who = p ? p.id : 'tv', now = performance.now(); if (over || !s.open || s.bad[i] || s.lock[who] > now) return;
+    var s = st[t], who = p ? p.id : 'tv', now = performance.now(); if (over || (way === 'turn' && t !== turnT) || !s.open || s.bad[i] || s.lock[who] > now) return;
     var b = $$('section.' + t + ' .as .btn', root);
     if (i === s.q.k) {
       s.open = false; s.ok++; $('section.' + t + ' .th em', root).textContent = s.ok; b[i].classList.add('ok'); A.good(); A.pull(); buzz(p, 'ok'); if (s.q.after) Say.en(s.q.after, t);
-      pos += t === 'blue' ? -1 : 1; move(); $('.rope', root).classList.remove('tug'); void $('.rope', root).getBoundingClientRect(); $('.rope', root).classList.add('tug');
+      var pull = way === 'turn' && now - s.at < FAST ? 2 : 1; if (pull === 2) toast('⚡ Nhanh quá! Kéo 2 nấc'); pos += t === 'blue' ? -pull : pull; move(); $('.rope', root).classList.remove('tug'); void $('.rope', root).getBoundingClientRect(); $('.rope', root).classList.add('tug');
       if (s.q.tip) $('section.' + t + ' .q', root).innerHTML = '<span class="tip">✅ ' + esc(s.q.tip) + '</span>';
-      if (Math.abs(pos) >= 5) { win(t); return; } teamView(t); after(s.q.tip ? 1500 : 900, function () { next(t); });
+      if (way !== 'turn' && Math.abs(pos) >= 5) { win(t); return; } teamView(t); after(s.q.tip ? 1600 : 1100, function () { go(t); });
     } else {
       s.bad[i] = 1; s.lock[who] = now + 2000; b[i].classList.add('no'); A.bad(); buzz(p, 'no');
-      var end = Object.keys(s.bad).length >= Math.min(2, s.q.a.length - 1); if (end) { s.open = false; b[s.q.k].classList.add('ok'); } teamView(t); if (end) after(1700, function () { next(t); });
+      var end = way === 'turn' || Object.keys(s.bad).length >= Math.min(2, s.q.a.length - 1); if (end) { s.open = false; b[s.q.k].classList.add('ok'); } teamView(t); if (end) after(1700, function () { go(t); });
     }
   }
   function win(t) {
-    over = true; A.win(); FX.confetti(220); FX.fireworks(3); phones().forEach(function (p) { buzz(p, p.team === t ? 'win' : 'lose', p.team === t ? 'Đội mình thắng rồi!' : 'Suýt nữa thì thắng!'); }); setView(null);
-    after(900, function () { var g; modal({ cls: 'gift win-' + t, html: '<div class="hero">🏆</div><h3>Chiến thắng thuộc về</h3><h1>' + (t === 'blue' ? 'ĐỘI XANH!' : 'ĐỘI ĐỎ!') + '</h1><p>Đội Xanh ' + st.blue.ok + ' câu đúng · Đội Đỏ ' + st.red.ok + ' câu đúng</p>', buttons: [['Đấu lại', 'yellow', function () { g = 1; begin(); }], ['Đổi chủ đề', 'cyan', function () { g = 1; menu(); }]], onclose: function () { if (!g && S.game) after(0, function () { if (!g) menu(); }); } }); });
+    over = true; A.win(); FX.confetti(220); FX.fireworks(3); phones().forEach(function (p) { buzz(p, !t || p.team === t ? 'win' : 'lose', !t ? 'Hai đội hòa nhau!' : p.team === t ? 'Đội mình thắng rồi!' : 'Suýt nữa thì thắng!'); }); setView(null);
+    after(900, function () { var g; modal({ cls: 'gift win-' + (t || 'blue'), html: '<div class="hero">🏆</div><h3>' + (t ? 'Chiến thắng thuộc về' : 'Hai đội ngang tài ngang sức') + '</h3><h1>' + (t === 'blue' ? 'ĐỘI XANH!' : t ? 'ĐỘI ĐỎ!' : 'HÒA NHAU!') + '</h1><p>Đội Xanh ' + st.blue.ok + ' câu đúng · Đội Đỏ ' + st.red.ok + ' câu đúng</p>', buttons: [['Đấu lại', 'yellow', function () { g = 1; begin(); }], ['Đổi chủ đề', 'cyan', function () { g = 1; menu(); }]], onclose: function () { if (!g && S.game) after(0, function () { if (!g) menu(); }); } }); });
   }
   GAMES.push({ id: 'tug', name: 'Kéo co tri thức', desc: 'Hai đội đấu trí cùng lúc', start: function (r) {
-    root = r; bag = Bank.smart('en', BASE); quiz = { viet: Bank.smart('viet', D.QUIZ.viet), kids: Bank.smart('kids', D.QUIZ.kids), friends: Bank.smart('friends', D.QUIZ.friends) }; menu(); tool('↻ Chọn chủ đề', menu);
-  }, msg: function (p, d) { if (d.t === 'ans' && st && !over && d.n === st[p.team].n) answer(p.team, d.i | 0, p); },
-    key: function (e) { if (over || !st) return; var k = e.keyCode - 48; if (k >= 1 && k <= 4) { answer('blue', k - 1); return true; } if (k >= 7 && k <= 9) { answer('red', k - 7); return true; } if (k === 0) { answer('red', 3); return true; } } });
+    root = r; bag = Bank.smart('en', BASE); quiz = { viet: Bank.smart('viet', D.QUIZ.viet), kids: Bank.smart('kids', D.QUIZ.kids), friends: Bank.smart('friends', D.QUIZ.friends) }; picked = false; held = {}; menu(); tool('↻ Chọn lại', menu); cancelAnimationFrame(loop); poll();
+  }, stop: function () { cancelAnimationFrame(loop); over = true; }, hush: function () { return performance.now() - padAt < 250; },
+    msg: function (p, d) { if (d.t === 'ans' && st && !over && d.n === st[p.team].n) answer(p.team, d.i | 0, p); },
+    key: function (e) {
+      if (over || !st) return; var c = e.keyCode, k = c - 48;
+      if (KEYI[c] !== undefined) { // chờ 60 ms: phím chữ thập của tay cầm có thể đến dưới dạng phím mũi tên
+        if (way !== 'turn' && !remoteTeam()) return pads().length > 0;
+        if (!e.repeat) setTimeout(function () { if (performance.now() - dpadAt > 250) press(remoteTeam(), KEYI[c]); }, 60); return true;
+      }
+      if (c === 13 && (way === 'turn' || pads().length || remoteTeam())) return true;
+      if (way === 'turn' && k >= 0 && k <= 9) { i = k >= 1 && k <= 4 ? k - 1 : k >= 7 ? k - 7 : k === 0 ? 3 : -1; if (i >= 0) press(turnT, i); return true; } var i;
+      if (k >= 1 && k <= 4) { answer('blue', k - 1); return true; } if (k >= 7 && k <= 9) { answer('red', k - 7); return true; } if (k === 0) { answer('red', 3); return true; }
+    } });
 })();
 
 // ================================================================ 5. Rút thẻ bài vui nhộn
@@ -834,16 +888,33 @@ function saveCup() { store.set('cup', S.cup); rebuild(); sendInfo(); }
 (function () {
   var root, ring, at, way, run, chain, topicsDeck, booms, t0, len;
   function menu() {
-    clearTimers(); run = false; ring = shuffle(crew()).slice(0, 28); at = 0; booms = {}; root.innerHTML = '<div class="ring"></div><div class="mid"><div class="bomb">' + ART.bomb + '</div></div><div class="word panel"></div>'; seats(); prep();
+    clearTimers(); run = false; ring = []; at = 0; booms = {}; resize(size()); root.innerHTML = '<div class="ring"></div><div class="mid"><div class="bomb">' + ART.bomb + '</div></div><div class="word panel"></div>'; seats(); prep();
   }
+  // so nguoi: 0 = theo sanh; cho chua co ten thi them "Ban 9", "Ban 10"...
+  function size() { return clamp(store.get('bombN', 0) || crew().length, 2, D.MAX_TILES); }
+  function live(p) { return p.slot >= 0 && p.online; }
+  function resize(n) {
+    var fresh = !ring.length, on = ring[at], used = {}, rest, k, i;
+    ring.forEach(function (p) { used[p.id] = 1; });
+    rest = shuffle(crew().filter(function (p) { return !used[p.id]; })); rest = rest.filter(live).concat(rest.filter(function (p) { return !live(p); }));
+    while (ring.length < n && rest.length) ring.push(rest.shift());
+    for (k = crew().length + 1; ring.length < n; k++) if (!used['b' + k]) ring.push(makePlayer('b' + k, { num: 0, name: 'Bạn ' + k, label: 'Bạn ' + k, avatar: D.AVATARS[k % D.AVATARS.length], team: k % 2 ? 'blue' : 'red', slot: -1, online: false, star: false }));
+    while (ring.length > n) { for (i = ring.length - 1; i > 0 && live(ring[i]); i--); ring.splice(i || ring.length - 1, 1); }
+    if (fresh) ring = shuffle(ring);
+    at = Math.max(0, ring.indexOf(on));
+  }
+  function count(n) { store.set('bombN', n); resize(size()); seats(); prep(); }
   function seats() {
     var n = ring.length, sz = n > 20 ? 'xs' : n > 12 ? 'sm' : '';
-    $('.ring', root).innerHTML = ring.map(function (p, i) { var a = -Math.PI / 2 + i / n * 6.2832, x = 960 + Math.cos(a) * 810, y = 455 + Math.sin(a) * 400; return '<div class="seat ' + sz + (i === at ? ' on' : '') + '" style="left:' + x + 'px;top:' + y + 'px">' + face(p) + '<b>' + esc(p.name) + (booms[p.id] ? ' ' + new Array(Math.min(3, booms[p.id]) + 1).join('💥') : '') + '</b></div>'; }).join('');
+    var arc = [0], tot = 0, j = 0, N = 720; function pt(k) { var a = -Math.PI / 2 + k / N * 6.2832; return [Math.cos(a) * 810, Math.sin(a) * 400]; }
+    for (var k = 1; k <= N; k++) { var u = pt(k), v = pt(k - 1); tot += Math.sqrt((u[0] - v[0]) * (u[0] - v[0]) + (u[1] - v[1]) * (u[1] - v[1])); arc.push(tot); }
+    $('.ring', root).innerHTML = ring.map(function (p, i) { while (arc[j] < tot * i / n) j++; var a = -Math.PI / 2 + j / N * 6.2832, x = 960 + Math.cos(a) * 810, y = 455 + Math.sin(a) * 400; return '<div class="seat ' + sz + (i === at ? ' on' : '') + '" style="left:' + x + 'px;top:' + y + 'px">' + face(p) + '<b>' + esc(p.name) + (booms[p.id] ? ' ' + new Array(Math.min(3, booms[p.id]) + 1).join('💥') : '') + '</b></div>'; }).join('');
   }
   function mark() { $$('.seat', root).forEach(function (s, i) { s.classList.toggle('on', i === at); }); }
   function view() { setView(function (p) { return { k: 'bomb', run: run, mine: run && p === ring[at], n: at, who: ring[at].name, word: $('.word h1', root) ? $('.word h1', root).textContent : '' }; }); }
   function prep() {
-    run = false; $('.bomb', root).className = 'bomb'; $('.word', root).innerHTML = '<div class="tp"><button class="btn ' + (way === 'chain' ? 'yellow' : 'cyan') + '" data-w="chain">🔗 Nối từ</button><button class="btn ' + (way === 'topic' ? 'yellow' : 'cyan') + '" data-w="topic">🎯 Kể theo chủ đề</button></div><p>' + (way === 'chain' ? 'Đọc từ mới bắt đầu bằng tiếng cuối của từ trước, ví dụ: <b>hoa hồng ➜ hồng hào</b>' : 'Kể một từ đúng chủ đề, không nhắc lại từ đã nói') + '</p><button class="btn pink go">🧨 CHÂM NGÒI!</button>';
+    run = false; $('.bomb', root).className = 'bomb'; $('.word', root).innerHTML = '<div class="tp"><button class="btn ' + (way === 'chain' ? 'yellow' : 'cyan') + '" data-w="chain">🔗 Nối từ</button><button class="btn ' + (way === 'topic' ? 'yellow' : 'cyan') + '" data-w="topic">🎯 Kể theo chủ đề</button></div><p>' + (way === 'chain' ? 'Đọc từ mới bắt đầu bằng tiếng cuối của từ trước, ví dụ: <b>hoa hồng ➜ hồng hào</b>' : 'Kể một từ đúng chủ đề, không nhắc lại từ đã nói') + '</p><div class="cnt"><span>Số người</span><button class="btn small violet" data-c="-1">−</button><b>' + ring.length + '</b><button class="btn small violet" data-c="1">＋</button><button class="btn small ' + (store.get('bombN', 0) ? 'cyan' : 'yellow') + '" data-c="0">Theo sảnh</button></div><button class="btn pink go">🧨 CHÂM NGÒI!</button>';
+    $$('[data-c]', root).forEach(function (b) { b.onclick = function () { var d = +b.dataset.c; count(d ? clamp(ring.length + d, 2, D.MAX_TILES) : 0); $('[data-c="' + d + '"]', root).focus(); }; });
     $$('[data-w]', root).forEach(function (b) { b.onclick = function () { way = b.dataset.w; prep(); }; }); $('.go', root).onclick = light; $('.go', root).focus(); view();
   }
   function light() {
