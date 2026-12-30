@@ -80,11 +80,11 @@ function formPage() {
   bindTools();
 }
 function each(s, f) { Array.prototype.forEach.call(document.querySelectorAll(s), f); }
-function tools() { return '<h3></h3><button class="btn ghost ls" data-k="roster">🎒 Gửi danh sách lớp lên tivi</button><h3></h3><button class="btn ghost ls" data-k="gifts">🎁 Gửi quà 28 bánh lên tivi</button>'; }
+function tools() { return '<h3></h3><button class="btn ghost ls" data-k="roster">🎒 Gửi danh sách lớp lên tivi</button><h3></h3><button class="btn ghost ls" data-k="gifts">🎁 Gửi quà cho các ô lên tivi</button><h3></h3><button class="btn ghost ls" data-k="quiz">📝 Gửi câu hỏi hoặc link bảng tính</button>'; }
 function bindTools() { each('.ls', function (b) { b.onclick = function () { page = 'list'; listPage.kind = b.dataset.k; draw(); }; }); }
 function listPage() {
-  var ro = listPage.kind === 'roster', old = $('textarea') ? $('textarea').value : ''; app.className = 'scroll';
-  app.innerHTML = '<h1>' + (ro ? 'Gửi danh sách lớp' : 'Gửi quà 28 bánh') + '</h1><p>' + (ro ? 'Trên tivi bấm NẠP DANH SÁCH LỚP trước, rồi dán vào đây, mỗi dòng một họ tên.' : 'Trên tivi mở Tiệc 28 cupcake, bấm ⚙️ trước, rồi nhập mỗi dòng một món quà.') + '</p><h3></h3><textarea></textarea><h3></h3><input type="file" accept=".txt,.csv,.js,text/plain"><h3></h3><button class="btn go">GỬI LÊN TIVI</button><p class="res"></p><button class="btn ghost bk">Quay lại</button>';
+  var ro = listPage.kind === 'roster', qz = listPage.kind === 'quiz', old = $('textarea') ? $('textarea').value : ''; app.className = 'scroll';
+  app.innerHTML = '<h1>' + (ro ? 'Gửi danh sách lớp' : qz ? 'Gửi câu hỏi mới' : 'Gửi quà cho các ô') + '</h1><p>' + (ro ? 'Trên tivi bấm NẠP DANH SÁCH LỚP trước, rồi dán vào đây, mỗi dòng một họ tên.' : qz ? 'Trên tivi bấm 📝 Bộ câu hỏi trước. Dán link Google Sheets, hoặc gõ mỗi dòng một câu: Câu hỏi | đúng | sai | sai | sai' : 'Trên tivi mở Tiệc cupcake, bấm ⚙️ Quà trước, rồi nhập mỗi dòng một món quà.') + '</p><h3></h3><textarea></textarea><h3></h3><input type="file" accept=".txt,.csv,.js,text/plain"><h3></h3><button class="btn go">GỬI LÊN TIVI</button><p class="res"></p><button class="btn ghost bk">Quay lại</button>';
   $('textarea').value = old; $('input').onchange = function () { var f = this.files[0], r = new FileReader(); if (!f) return; r.onload = function () { $('textarea').value = r.result; }; r.readAsText(f); };
   $('.go').onclick = function () { var t = $('textarea').value.trim(); if (!t) return; $('.res').textContent = send({ t: 'list', kind: listPage.kind, text: t }) ? 'Đang gửi…' : '⚠️ Chưa nối với tivi, thử lại nhé.'; };
   $('.bk').onclick = function () { page = joined ? 'play' : 'form'; draw(); };
@@ -98,7 +98,7 @@ var V = {
     var a = me || form; app.className = 'scroll'; mid(a.avatar, me ? 'Chào ' + me.name + '!' : 'Đang vào…', 'Nhìn lên tivi nhé, trò chơi sắp bắt đầu.');
     app.insertAdjacentHTML('beforeend', '<button class="btn ghost ed">✏️ Đổi tên, nhân vật, đội</button>' + tools()); $('.ed').onclick = function () { joined = false; page = 'form'; draw(); }; bindTools();
   },
-  cup: function () { if (view.mine) giant('pink', '🧁 MỞ BÁNH CỦA TÔI', 'Bánh số ' + view.mine, true, function () { vib(60); send({ t: 'cup' }); }); else mid('🧁', 'Tiệc 28 cupcake', 'Chọn một chiếc bánh trên tivi nhé!'); },
+  cup: function () { if (view.mine) giant('pink', (view.icon || '🧁') + ' MỞ Ô CỦA TÔI', view.mine, true, function () { vib(60); send({ t: 'cup' }); }); else mid(view.icon || '🧁', view.title || 'Tiệc cupcake', 'Chọn một ô trên tivi nhé!'); },
   wheel: function () { giant('', view.step === 2 ? '🎡 QUAY THỬ THÁCH' : '🎡 QUAY NGAY', view.on ? '' : view.step === 2 && view.who ? 'Chờ ' + view.who + ' quay thử thách' : 'Vòng quay đang chạy…', view.on, function () { vib(80); send({ t: 'spin' }); }); },
   duck: function () { giant('cyan', view.on ? '🦆 VỖ CÁNH!' : '🦆 Chờ xuất phát', view.on ? 'Bấm liên tục cho vịt bơi nhanh' : 'Nhìn lên tivi nhé', view.on, function () { vib(15); send({ t: 'tap' }); }); },
   tug: function () {

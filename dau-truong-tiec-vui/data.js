@@ -9,7 +9,10 @@
   function table(s) { return lines(s).map(function (x) { return x.split('|').map(function (y) { return y.trim(); }); }); }
 
   var DATA = {
-    BIRTHDAY_ID: 8,            // bạn số mấy là nhân vật chính sinh nhật
+    BIRTHDAY_ID: 8,            // bạn số mấy là nhân vật chính sinh nhật (đổi được trong game)
+    MAX_TILES: 40,
+    SITE: 'https://game-for-home.github.io/game-van-dong/dau-truong-tiec-vui/',   // trang đang chạy, app tivi dùng
+    SHEET: '',                 // link bảng Google Sheets dùng chung, để trống thì nối trong game
     MAX_PHONES: 12,
     AVATARS: ['🦄', '🐰', '🐯', '🐼', '🦊', '🐸', '🐵', '🦁', '🐨', '🐷', '🐙', '🦖', '🐧', '🐶', '🐱', '🐻', '🐮', '🐥', '🦋', '🐳', '🐬', '🦉', '🐝', '🐞', '🐢', '🦀', '🐹', '🦒'],
     EXTRA: ['Bạn Thỏ', 'Bạn Hổ', 'Bạn Gấu', 'Bạn Cáo', 'Bạn Ếch', 'Bạn Khỉ', 'Bạn Mèo', 'Bạn Cún']
@@ -79,6 +82,93 @@
     `)
   };
 
+  // ------------------------------------------------------------ Tiệc cupcake theo dịp: đổi hình, quà và lời chúc
+  DATA.OCCASIONS = [
+    { id: 'birthday', icon: '🎂', name: 'Sinh nhật', title: 'Tiệc cupcake sinh nhật', item: 'cupcake', word: 'Bánh', banner: 'CHÚC MỪNG SINH NHẬT' },
+    { id: 'tet', icon: '🧧', name: 'Tết', title: 'Hái lộc đầu năm', item: 'lixi', word: 'Bao lì xì', banner: 'CHÚC MỪNG NĂM MỚI', wish: 'An khang thịnh vượng, vạn sự như ý!', gifts: lines(`
+      🧧 Lộc đầu năm! Bạn được nhận 1 bao lì xì.
+      🙏 Chúc Tết ông bà, bố mẹ một câu thật hay.
+      🎤 Hát một câu bài hát về Tết hoặc mùa xuân.
+      🍬 Bạn được chọn 2 chiếc kẹo trong khay bánh kẹo.
+      🦁 Múa lân một vòng quanh nhà nào!
+      🐲 Kể tên 5 con giáp thật nhanh.
+      🌸 Kể tên 2 loài hoa ngày Tết.
+      👏 Cả nhà vỗ tay và nói to: Chúc mừng năm mới!
+      🍉 Bạn được mời 1 miếng dưa hấu đỏ, may mắn cả năm.
+      🎆 Bật nhảy và kêu "bùm bùm" như pháo hoa.
+      💃 Tạo dáng chụp ảnh Tết với cả nhà.
+      🥮 Kể tên 3 món ăn ngày Tết.
+      ✨ Nói một điều bạn muốn làm được trong năm mới.
+      🐟 Bơi như cá chép đưa ông Táo về trời.
+      🍀 Quá may! Bạn được miễn thử thách.
+      🤝 Bắt tay chúc sức khỏe 3 người trong phòng.
+      🎁 Bạn được bốc 1 món quà đầu xuân.
+      😄 Cười thật to để cả năm vui vẻ!
+      🎨 Kể tên 3 thứ màu đỏ trong nhà.
+      👑 Bạn được chọn trò chơi tiếp theo!`) },
+    { id: 'trungthu', icon: '🏮', name: 'Trung thu', title: 'Phá cỗ trông trăng', item: 'lantern', word: 'Lồng đèn', banner: 'TRUNG THU VUI VẺ', wish: 'Rước đèn, phá cỗ, trông trăng thôi!', gifts: lines(`
+      🥮 Bạn được mời 1 miếng bánh Trung thu.
+      🏮 Đi rước đèn một vòng quanh phòng.
+      🦁 Múa lân theo tiếng vỗ tay của mọi người.
+      🎤 Hát một câu bài hát Trung thu em thích.
+      🐰 Nhảy như thỏ ngọc 5 cái.
+      🍬 Bạn được nhận 2 chiếc kẹo phá cỗ.
+      🌙 Lấy tay tạo hình ông trăng tròn.
+      🥁 Vỗ tay giả tiếng trống: tùng dinh dinh!
+      🎭 Làm mặt nạ bằng hai bàn tay thật buồn cười.
+      ⭐ Kể tên 3 hình của lồng đèn.
+      🍇 Kể tên 4 loại quả trên mâm cỗ.
+      🎁 Bạn được chọn 1 món quà nhỏ.
+      💃 Múa như chị Hằng trong 10 giây.
+      👏 Cả nhà vỗ tay khen bạn nào!
+      🤗 Ôm một người bạn yêu quý nhất ở đây.
+      🍀 May mắn! Bạn được miễn thử thách.
+      📸 Chụp 1 tấm ảnh cùng lồng đèn.
+      📖 Kể một điều em biết về chú Cuội.
+      🍡 Bạn được mời thêm 1 món trong mâm cỗ.
+      👑 Bạn được chọn trò chơi tiếp theo!`) },
+    { id: 'noel', icon: '🎄', name: 'Giáng sinh', title: 'Quà Giáng sinh', item: 'gift', word: 'Hộp quà', banner: 'GIÁNG SINH AN LÀNH', wish: 'Merry Christmas!', gifts: lines(`
+      🎁 Ho ho ho! Bạn được nhận 1 món quà.
+      🎅 Cười "Ho! Ho! Ho!" như ông già Noel.
+      🦌 Chạy như tuần lộc kéo xe một vòng.
+      🎤 Hát một câu bài hát Giáng sinh.
+      ⛄ Đứng im như người tuyết trong 10 giây.
+      🍪 Bạn được mời 1 chiếc bánh quy.
+      🌟 Giơ hai tay làm cây thông có ngôi sao trên đỉnh.
+      🔔 Lắc lư và kêu "Jingle bells" 3 lần.
+      ❄️ Giả vờ run cầm cập vì lạnh.
+      🍬 Bạn được nhận 2 chiếc kẹo.
+      💌 Nói một điều ước gửi ông già Noel.
+      🧦 Khoe đôi tất của bạn với cả nhà.
+      👋 Nói to: Merry Christmas!
+      🤗 Ôm một người ở gần bạn nhất.
+      🎨 Kể tên 3 thứ màu đỏ và 3 thứ màu xanh lá.
+      🍀 May mắn! Bạn được miễn thử thách.
+      📸 Chụp ảnh tạo dáng ông già Noel.
+      ☃️ Lăn một quả cầu tuyết tưởng tượng thật to.
+      🥛 Bạn được mời 1 cốc sữa hoặc ca cao nóng.
+      👑 Bạn được chọn trò chơi tiếp theo!`) },
+    { id: 'hoa', icon: '🌷', name: '8/3, 20/10, 20/11', title: 'Vườn hoa tri ân', item: 'flower', word: 'Bông hoa', banner: 'CẢM ƠN VÀ YÊU THƯƠNG', wish: 'Tặng bà, mẹ và cô giáo thật nhiều hoa!', gifts: lines(`
+      🌹 Tặng một lời chúc thật hay cho mẹ, bà hoặc cô.
+      🤗 Ôm mẹ, bà hoặc cô giáo thật chặt.
+      🎤 Hát một câu bài hát về mẹ hoặc cô giáo.
+      💌 Kể một việc em sẽ làm giúp mẹ tuần này.
+      🍬 Bạn được nhận 2 chiếc kẹo.
+      👏 Cả phòng vỗ tay cảm ơn bà, mẹ và cô nào!
+      💃 Múa một điệu tặng mọi người.
+      🌸 Kể tên 3 loài hoa.
+      📸 Chụp ảnh cùng người bạn muốn cảm ơn.
+      🎁 Bạn được chọn 1 món quà nhỏ.
+      😘 Gửi nụ hôn gió đến cả phòng.
+      🗣️ Nói to: Con yêu mẹ! Em yêu cô!
+      🍰 Bạn được mời 1 miếng bánh.
+      ✏️ Vẽ một bông hoa trong không khí.
+      💪 Đấm lưng cho một người lớn trong 20 giây.
+      🍀 May mắn! Bạn được miễn thử thách.
+      👑 Khen người bên cạnh như khen nữ hoàng.
+      🌻 Cười tươi như hoa hướng dương trong 10 giây.`) },
+    { id: 'party', icon: '🎉', name: 'Liên hoan, cuối năm học', title: 'Tiệc cupcake liên hoan', item: 'cupcake', word: 'Bánh', banner: 'CHÚC CẢ NHÀ THẬT VUI', wish: 'Bạn mở trúng ô may mắn!' }
+  ];
   // ------------------------------------------------------------ 2. Vòng quay thử thách: nhãn ngắn | nội dung | en (chỉ hiện khi bật Tiếng Anh) | câu đọc
   DATA.CHALLENGES = {
     family: table(`
@@ -630,5 +720,245 @@
       🍊💅 | vỏ quýt dày có móng tay nhọn | Kẻ giỏi có người giỏi hơn
     `)
   };
+  // ------------------------------------------------------------ Bổ sung cho gấp đôi kho câu
+  function more(o, k, t) { o[k] = o[k].concat(table(t)); }
+  more(DATA.QUIZ, 'kids', `
+      Con gì có cổ dài nhất? | Hươu cao cổ | Con ngựa | Con lạc đà | Con dê
+      Con gì kêu "meo meo"? | Con mèo | Con chó | Con dê | Con gà
+      Con gì nhả tơ làm kén? | Con tằm | Con ruồi | Con ốc | Con ếch
+      Nòng nọc lớn lên thành con gì? | Con ếch | Con cá | Con rắn | Con tôm
+      Con sâu lớn lên có thể thành con gì? | Con bướm | Con chim | Con gà | Con dơi
+      Con cua có mấy cái càng? | 2 | 4 | 6 | 8
+      Con nhện có mấy chân? | 8 | 6 | 4 | 10
+      Con mèo có mấy chân? | 4 | 2 | 6 | 8
+      Hình vuông có mấy cạnh? | 4 | 3 | 5 | 6
+      Số nào đứng ngay sau số 9? | 10 | 8 | 11 | 7
+      Hôm nay là thứ Hai, ngày mai là thứ mấy? | Thứ Ba | Thứ Tư | Chủ nhật | Thứ Sáu
+      Sữa bò có màu gì? | Trắng | Vàng | Đỏ | Xanh
+      Trộn màu đỏ với màu vàng được màu gì? | Màu cam | Màu tím | Màu xanh | Màu nâu
+      Em ngửi mùi thơm bằng gì? | Mũi | Tai | Mắt | Tay
+      Em nghe nhạc bằng gì? | Tai | Mũi | Miệng | Chân
+      Bộ phận nào giúp em nhìn thấy? | Mắt | Tai | Lưỡi | Tóc
+      Trời mưa em cần mang gì? | Áo mưa | Kính râm | Quạt | Diều
+      Người trồng lúa gọi là gì? | Nông dân | Thợ may | Phi công | Ca sĩ
+      Ai bắt cướp và giữ trật tự? | Chú công an | Cô ca sĩ | Bác thợ mộc | Chú đầu bếp
+      Tàu hỏa chạy ở đâu? | Đường ray | Trên biển | Trên trời | Trong hồ
+      Quả gì có gai nhọn, mùi rất thơm nồng? | Sầu riêng | Quả táo | Quả nho | Quả lê
+      Cơm được nấu từ gì? | Gạo | Ngô | Khoai | Đậu
+      Số điện thoại gọi xe cứu thương là số nào? | 115 | 113 | 114 | 118
+      Bị lạc trong siêu thị em nên làm gì? | Tìm cô chú nhân viên | Đi theo người lạ | Trốn đi | Chạy ra đường
+      Người lạ cho kẹo, em nên làm gì? | Từ chối và báo bố mẹ | Ăn ngay | Đi theo họ | Giấu đi
+      Rác nên bỏ vào đâu? | Thùng rác | Gầm bàn | Sông hồ | Ngoài đường
+      Trong truyện Rùa và Thỏ, ai thắng cuộc đua? | Rùa | Thỏ | Cáo | Hòa nhau
+      Cô bé quàng khăn đỏ gặp con gì trong rừng? | Chó sói | Con hổ | Con voi | Con khỉ
+      Nàng Bạch Tuyết sống cùng mấy chú lùn? | 7 | 5 | 3 | 10
+      Trong truyện Cây khế, chim ăn khế trả gì? | Vàng | Gạo | Kẹo | Hoa
+  `);
+  more(DATA.QUIZ, 'viet', `
+      Chữ nào còn thiếu: con c... 🐟 | á | à | o | ê
+      Chữ nào còn thiếu: ...ặt trời ☀️ | m | n | b | l
+      Chữ nào còn thiếu: con ...ịt 🦆 | v | d | b | th
+      Từ nào viết đúng? | ngôi nhà | nghôi nhà | ngôi nhàh | ngôi gnà
+      Từ nào viết đúng? | kể chuyện | cể chuyện | kể chuyệng | cể truyện
+      Từ nào viết đúng? | con nghé | con ngé | con nghhé | con gnhé
+      Từ nào viết đúng? | quyển sách | quển sách | cuyển sách | qyển sách
+      "Dài" trái nghĩa với từ nào? | ngắn | cao | to | rộng
+      "Béo" trái nghĩa với từ nào? | gầy | to | khỏe | thấp
+      "Sáng" trái nghĩa với từ nào? | tối | trưa | nắng | trắng
+      "Khóc" trái nghĩa với từ nào? | cười | hát | nói | ngủ
+      "Đầu" trái nghĩa với từ nào? | cuối | giữa | tóc | trên
+      Từ nào cùng nghĩa với "bố"? | ba | mẹ | anh | bác
+      Từ nào cùng nghĩa với "xinh"? | đẹp | xấu | to | nhanh
+      Từ nào chỉ đồ dùng học tập? | thước kẻ | cái nồi | cái chăn | đôi đũa
+      Từ nào chỉ người trong gia đình? | ông bà | cô giáo | bác sĩ | bạn bè
+      Tiếng nào vần với "lan"? | bàn | cây | bút | sông
+      Tiếng nào vần với "sao"? | cao | sen | bút | tim
+      Chim ... trên cành. Chọn từ đúng: | hót | bơi | sủa | gáy
+      Cá ... dưới nước. Chọn từ đúng: | bơi | bay | hót | leo
+      Trăm hay không bằng tay ... | quen | sạch | khéo | dài
+      Công cha như núi Thái ... | Sơn | Bình | Lan | Nguyên
+      Đi hỏi về ... | chào | ngủ | ăn | chơi
+      Con hơn cha là nhà có ... | phúc | tiền | cửa | xe
+  `);
+  more(DATA.QUIZ, 'friends', `
+      Nước nào tặng nước Mỹ tượng Nữ thần Tự do? | Pháp | Anh | Ý | Đức
+      Thủ đô của Canada là? | Ottawa | Toronto | Vancouver | Montreal
+      Thủ đô của Brazil là? | Brasília | Rio de Janeiro | São Paulo | Salvador
+      Quốc gia nhỏ nhất thế giới là? | Vatican | Monaco | Singapore | Malta
+      Châu lục nào lạnh nhất? | Nam Cực | Châu Âu | Châu Á | Bắc Mỹ
+      Ngọn núi cao nhất thế giới so với mực nước biển? | Everest | K2 | Phú Sĩ | Kilimanjaro
+      Kim cương được tạo thành từ nguyên tố nào? | Carbon | Sắt | Silic | Vàng
+      Công thức hóa học của nước là? | H₂O | CO₂ | O₂ | NaCl
+      Người trưởng thành thường có bao nhiêu xương? | 206 | 186 | 256 | 306
+      Người lớn có đủ răng khôn thì có mấy răng? | 32 | 28 | 30 | 36
+      Hành tinh nào lớn nhất hệ Mặt Trời? | Sao Mộc | Sao Thổ | Trái Đất | Sao Hải Vương
+      Ánh sáng Mặt Trời đến Trái Đất mất khoảng bao lâu? | 8 phút | 8 giây | 1 giờ | 1 ngày
+      Loài chim nào không biết bay? | Chim cánh cụt | Đại bàng | Chim én | Bồ câu
+      Con vật nào chạy nhanh nhất trên cạn? | Báo săn | Sư tử | Ngựa | Thỏ
+      Ai viết "Romeo và Juliet"? | Shakespeare | Victor Hugo | Dickens | Tolstoy
+      Ai là tác giả truyện ngắn "Chí Phèo"? | Nam Cao | Kim Lân | Vũ Trọng Phụng | Nguyễn Công Hoan
+      Ai viết "Cho tôi xin một vé đi tuổi thơ"? | Nguyễn Nhật Ánh | Tô Hoài | Nguyễn Ngọc Tư | Nguyễn Huy Thiệp
+      Vua nào đại phá quân Thanh năm 1789? | Quang Trung | Lê Lợi | Gia Long | Trần Hưng Đạo
+      Kinh đô của triều Nguyễn ở đâu? | Huế | Hà Nội | Hoa Lư | Thanh Hóa
+      Ai lãnh đạo trận Bạch Đằng năm 938? | Ngô Quyền | Lý Thường Kiệt | Trần Hưng Đạo | Lê Hoàn
+      Phố cổ Hội An nằm bên dòng sông nào? | Sông Thu Bồn | Sông Hương | Sông Hàn | Sông Hồng
+      Đảo lớn nhất Việt Nam là? | Phú Quốc | Cát Bà | Côn Đảo | Lý Sơn
+      Bún bò là đặc sản nổi tiếng của nơi nào? | Huế | Hà Nội | Cần Thơ | Hải Phòng
+      Pizza Margherita có nguồn gốc từ nước nào? | Ý | Mỹ | Pháp | Hy Lạp
+      Món kim chi là của nước nào? | Hàn Quốc | Nhật Bản | Thái Lan | Trung Quốc
+      Sốt guacamole làm từ quả gì? | Quả bơ | Quả chanh leo | Dưa chuột | Quả ô liu
+      Một đội bóng chuyền có mấy người trên sân? | 6 | 5 | 7 | 11
+      Thế vận hội mùa hè tổ chức mấy năm một lần? | 4 | 2 | 3 | 5
+      Biểu tượng Olympic có mấy vòng tròn? | 5 | 4 | 6 | 7
+      Ai sáng lập Microsoft cùng Paul Allen? | Bill Gates | Steve Jobs | Mark Zuckerberg | Elon Musk
+      Phím tắt nào dùng để dán trên Windows? | Ctrl + V | Ctrl + C | Ctrl + X | Ctrl + Z
+      Năm nhuận có bao nhiêu ngày? | 366 | 365 | 364 | 367
+      Một tá là bao nhiêu? | 12 | 10 | 6 | 20
+      Số La Mã "L" bằng bao nhiêu? | 50 | 100 | 10 | 500
+      Tổng các góc trong tam giác bằng bao nhiêu độ? | 180 | 90 | 360 | 270
+      Có 3 quả cam, lấy đi 2 quả thì bạn có mấy quả? | 2 | 1 | 3 | 0
+      Xe đang chạy ở vị trí thứ 3, vượt người thứ 2 thì đứng thứ mấy? | Thứ 2 | Thứ 1 | Thứ 3 | Thứ 4
+      1 kg sắt và 1 kg bông, cái nào nặng hơn? | Bằng nhau | Sắt | Bông | Tùy trời mưa
+      Tháng nào có 28 ngày? | Tất cả các tháng | Tháng 2 | Tháng 4 | Không tháng nào
+      Loại nhạc cụ nào có 6 dây phổ biến nhất? | Guitar | Violin | Đàn bầu | Đàn nguyệt
+  `);
+  more(DATA.REBUS, 'family', `
+      🍞🥚 | bánh mì trứng | Bữa sáng quen thuộc
+      🍚🐔 | cơm gà | Món ăn có gạo và thịt
+      🍲🐔 | canh gà | Món nước nóng hổi
+      🍜🐄 | phở bò | Món nước nổi tiếng của Hà Nội
+      🍜🐔 | phở gà | Phở nhưng không có bò
+      🍊🥤 | nước cam | Uống nhiều cho khỏe
+      🥥🥤 | nước dừa | Uống bằng ống hút cắm vào quả
+      🍋🥤 | nước chanh | Chua chua, mát lạnh
+      🍉🥤 | nước dưa hấu | Màu đỏ, uống mùa hè
+      🍓🍦 | kem dâu | Lạnh, màu hồng
+      🍌🍦 | kem chuối | Lạnh, làm từ quả màu vàng
+      🍵🥛 | trà sữa | Anh chị rất thích uống
+      🍵🍋 | trà chanh | Đồ uống vỉa hè
+      🍰🍓 | bánh dâu | Bánh có quả màu đỏ
+      ❄️🐻 | gấu tuyết | Con vật trắng ở nơi lạnh
+      🐜🔥 | kiến lửa | Nhỏ xíu mà cắn rất đau
+      🐍💧 | rắn nước | Bò và bơi ở ao hồ
+      🐘🌊 | voi biển | Con vật to lớn ở biển lạnh
+      🦀🌊 | cua biển | Có hai càng to
+      🦆☁️ | vịt trời | Con vịt biết bay xa
+      🐦🏠 | tổ chim | Ở trên cành cây
+      🐔🏠 | chuồng gà | Nơi gà ngủ
+      🐱🐟 | mèo ăn cá | Con vật và món nó mê nhất
+      🐰🥕 | thỏ ăn cà rốt | Con vật tai dài đang ăn
+      🐵🌳 | khỉ leo cây | Con vật đang trèo rất giỏi
+      📄✈️ | máy bay giấy | Gấp rồi phóng đi
+      📄⛵ | thuyền giấy | Gấp rồi thả xuống nước
+      ✂️📄 | cắt giấy | Việc làm trong giờ thủ công
+      👟⚽ | giày đá bóng | Đi khi ra sân cỏ
+      🚪🔑 | khóa cửa | Làm trước khi đi ra ngoài
+      🌙⭐ | trăng sao | Có trên trời ban đêm
+      👁️🐱 | mắt mèo | Sáng lên trong đêm
+      🎈🎂 | tiệc sinh nhật | Có bóng bay và nến
+      🚗🎁 | xe chở quà | Ai cũng mong chiếc xe này
+      🌧️🏠 | nhà dột | Trời mưa là ướt trong nhà
+      🐶😴 | chó ngủ | Con vật giữ nhà đang nghỉ
+  `);
+  more(DATA.REBUS, 'friends', `
+      🐃🐌💧 | trâu chậm uống nước đục | Chậm chân thì thiệt
+      🐎🔁🛣️ | ngựa quen đường cũ | Khó bỏ thói xấu
+      🐎🤕🌿 | một con ngựa đau cả tàu bỏ cỏ | Đồng cảm với nhau
+      🐜🍚🏠 | kiến tha lâu cũng đầy tổ | Kiên trì sẽ thành công
+      🎨🐍🦶 | vẽ rắn thêm chân | Làm việc thừa
+      🦊🐯 | cáo mượn oai hùm | Dựa hơi kẻ mạnh
+      💧⛰️⏳ | nước chảy đá mòn | Bền bỉ làm được việc khó
+      🔥🥇💪 | lửa thử vàng gian nan thử sức | Khó khăn mới biết ai giỏi
+      ⚒️📌 | có công mài sắt có ngày nên kim | Chăm chỉ sẽ có kết quả
+      🍲👀🧭 | ăn trông nồi ngồi trông hướng | Phép lịch sự khi ăn
+      ✋🛠️👄 | tay làm hàm nhai | Có làm mới có ăn
+      🌙👀🌅 | thức khuya dậy sớm | Rất chăm chỉ
+      👩⚪👶 | mẹ tròn con vuông | Lời chúc khi sinh em bé
+      📏🐎 | thẳng như ruột ngựa | Nghĩ sao nói vậy
+      ⚫🦑 | đen như mực | Rất tối màu
+      ⚪❄️ | trắng như tuyết | Màu rất sáng
+      😨🐰 | nhát như thỏ đế | Rất hay sợ
+      💦🐭 | ướt như chuột lột | Gặp mưa không áo
+      🥵🔥 | nóng như lửa | Trời hè hoặc tính cách
+      🥶❄️ | lạnh như băng | Không chút hơi ấm
+      🥵🌶️ | cay như ớt | Vị làm chảy nước mắt
+      💧➡️🔥 | nước xa không cứu được lửa gần | Giúp đỡ ở quá xa
+      🛢️🔥 | đổ dầu vào lửa | Làm chuyện căng thẳng hơn
+      🎮🔥 | chơi với lửa | Làm việc nguy hiểm
+      🍚👕💵 | cơm áo gạo tiền | Nỗi lo hằng ngày
+      💵💧 | tiền vào như nước | Lời chúc phát tài
+      💵🥣 | tiền trao cháo múc | Trả tiền xong mới nhận hàng
+      ⏰🥇 | thời gian là vàng | Đừng lãng phí từng phút
+      😴💀 | ngủ như chết | Gọi mãi không dậy
+      😂💧 | cười ra nước mắt | Buồn cười quá mức
+      👂✈️💨 | tai bay vạ gió | Gặp họa bất ngờ
+      💬💨 | lời nói gió bay | Hứa suông
+      🌧️⏳ | mưa dầm thấm lâu | Từ từ rồi sẽ hiểu
+      ⚡🍽️ | trời đánh tránh bữa ăn | Đừng mắng nhau lúc này
+      🐟💧 | như cá gặp nước | Đúng môi trường của mình
+      🐶👕 | chó cắn áo rách | Đã nghèo còn gặp nạn
+      🐟✋✋ | bắt cá hai tay | Tham hai việc một lúc
+      👶🏪 | đem con bỏ chợ | Bỏ mặc người khác
+  `);
+  more(DATA.SCRAMBLE, 'family', `
+      con gà | 🐔 Gáy hoặc đẻ trứng
+      con hổ | 🐯 Chúa sơn lâm
+      con khỉ | 🐵 Thích leo trèo
+      con rùa | 🐢 Có mai, đi chậm
+      con vịt | 🦆 Kêu cạc cạc
+      sư tử | 🦁 Có bờm to
+      cá heo | 🐬 Rất thông minh
+      quả cam | 🍊 Vắt lấy nước uống
+      quả nho | 🍇 Mọc thành chùm
+      dưa hấu | 🍉 Vỏ xanh ruột đỏ
+      bánh mì | 🍞 Ăn buổi sáng
+      cái kéo | ✂️ Dùng để cắt
+      cái mũ | 👒 Đội trên đầu
+      đôi giày | 👟 Đi vào chân
+      tên lửa | 🚀 Bay vào vũ trụ
+      ô tô | 🚗 Có bốn bánh
+      tàu hỏa | 🚂 Chạy trên đường ray
+      cây thông | 🎄 Trang trí ngày Giáng sinh
+      người tuyết | ⛄ Đắp bằng tuyết
+      mặt trăng | 🌙 Sáng vào ban đêm
+      đám mây | ☁️ Trắng bồng bềnh
+      bàn chải | Dùng để đánh răng
+      cặp sách | 🎒 Đeo khi đi học
+      chìa khóa | 🔑 Dùng để mở cửa
+      quả bóng | ⚽ Đá trên sân cỏ
+      siêu nhân | 🦸 Bay đi cứu mọi người
+      ông già noel | 🎅 Áo đỏ, râu trắng
+      kẹo mút | 🍭 Ngọt, có que cầm
+  `);
+  more(DATA.SCRAMBLE, 'friends', `
+      hoài niệm | Nhớ về chuyện xưa
+      bình yên | Không lo âu, sóng gió
+      xao xuyến | Lòng rung động
+      ngưỡng mộ | Khâm phục ai đó
+      quyết đoán | Không chần chừ
+      kiên nhẫn | Biết chờ đợi
+      lãng mạn | Hoa, nến và âm nhạc
+      thảnh thơi | Không vướng bận gì
+      náo nhiệt | Đông vui, ồn ào
+      trà đá vỉa hè | Nơi mọi câu chuyện bắt đầu
+      bún đậu mắm tôm | Món ăn dậy mùi
+      cơm tấm sườn bì | Đặc sản Sài Gòn
+      xe ôm công nghệ | Đặt qua điện thoại
+      nhà hát lớn | Công trình ở trung tâm Hà Nội
+      vịnh hạ long | Di sản có nghìn đảo đá
+      chợ bến thành | Biểu tượng của Sài Gòn
+      phố đi bộ | Cuối tuần cấm xe
+      tăng ca | Ở lại công ty muộn
+      họp phụ huynh | Buổi gặp cô giáo của con
+      lì xì | Phong bao màu đỏ
+      tất niên | Bữa tiệc cuối năm
+      giao thừa | Khoảnh khắc chuyển sang năm mới
+      khai trương | Ngày đầu mở cửa hàng
+      thượng lộ bình an | Lời chúc người đi xa
+      vạn sự như ý | Lời chúc đầu năm
+      hội ngộ | Gặp lại sau thời gian dài
+      trầm trồ | Tấm tắc khen ngợi
+      nghiêng ngả | Không đứng vững
+  `);
   window.DATA = DATA;
 })();

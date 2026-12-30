@@ -22,7 +22,7 @@ function deck(list) { var left = []; return function () { if (!left.length) left
 
 var S = {
   mode: store.get('mode', 'family'), english: store.get('english', true), mute: store.get('mute', false),
-  roster: store.get('roster', []), classOn: false, manual: [], view: null, game: null
+  roster: store.get('roster', []), cup: Object.assign({ occ: 'birthday', count: 0, star: { num: D.BIRTHDAY_ID }, honor: 'CÔNG CHÚA' }, store.get('cup', {})), classOn: false, manual: [], view: null, game: null
 };
 var COLORS = ['#ff5d8f', '#ffb627', '#2ec4b6', '#5b8cff', '#a66bff', '#ff7b3a', '#38c172', '#e64980'];
 
@@ -82,6 +82,18 @@ var A = (function () {
       bass.forEach(function (n) { [0, 4, 7].forEach(function (k, i) { tone(midi(n[1] + k + (i ? 12 : 0)), (n[0] + i) * b, .5, 'sine', .15); }); });
       return t * b;
     }
+  };
+  // Nhạc theo dịp: [nốt, phách]. Jingle Bells và Happy Birthday là nhạc đã hết bản quyền, hai bài còn lại tự đặt.
+  var SONG = {
+    noel: [.3, [76, 1], [76, 1], [76, 2], [76, 1], [76, 1], [76, 2], [76, 1], [79, 1], [72, 1.5], [74, .5], [76, 4], [77, 1], [77, 1], [77, 1.5], [77, .5], [77, 1], [76, 1], [76, 1], [76, .5], [76, .5], [79, 1], [79, 1], [77, 1], [74, 1], [72, 4]],
+    tet: [.26, [67, 1], [69, 1], [72, 2], [74, 1], [72, 1], [69, 2], [72, 1], [74, 1], [76, 2], [79, 1], [76, 1], [74, 2], [79, 1], [76, 1], [74, 1], [72, 1], [69, 2], [72, 2], [74, 1], [76, 1], [74, 1], [69, 1], [72, 4]],
+    trungthu: [.24, [72, 1], [72, 1], [69, 1], [72, 1], [74, 2], [72, 2], [76, 1], [76, 1], [74, 1], [76, 1], [79, 2], [76, 2], [81, 1], [79, 1], [76, 1], [74, 1], [76, 2], [72, 2], [74, 1], [72, 1], [69, 1], [67, 1], [72, 4]]
+  };
+  F.song = function (id) {
+    if (id === 'birthday') return F.birthday(); var s = SONG[id] || SONG.tet, b = s[0], t = 0;
+    s.slice(1).forEach(function (n) { tone(midi(n[0]), t * b, n[1] * b * 1.1 + .1, 'triangle', .34); tone(midi(n[0] + 12), t * b, n[1] * b * .8 + .1, 'sine', .09); t += n[1]; });
+    for (var i = 0; i < t; i += 2) { tone(midi(i % 8 < 4 ? 48 : 43), i * b, .4, 'sine', .2); if (id === 'noel') noise((i + 1) * b, .06, 7000, .1, 0, 'highpass'); else { noise(i * b, .1, 300, .35); noise((i + 1) * b, .07, 900, .15); } }
+    return t * b;
   };
   F.on = on; F.tone = tone; F.noise = noise;
   return F;
@@ -176,6 +188,21 @@ ART.kid = function (shirt, hair, girl) {
     '<circle cx="22" cy="32" r="4" fill="#22163f"/><circle cx="38" cy="32" r="4" fill="#22163f"/><path d="M22 46q9 9 17 0z" fill="#fff" stroke="#a33" stroke-width="2.500"/><circle cx="12" cy="42" r="6" fill="#ff5d8f" opacity=".45"/></g>';
 };
 ART.bomb = '<svg viewBox="0 0 300 320"><path d="M196 66q22-46 62-34" fill="none" stroke="#b98a52" stroke-width="13" stroke-linecap="round"/><g class="spark"><path d="M262 4l7 18 19-7-9 18 17 10-20 5 4 20-17-12-13 15-2-20-20-2 16-12-11-17 20 4z" fill="#ffd23f"/><circle cx="260" cy="34" r="10" fill="#fff"/></g><rect x="150" y="52" width="60" height="42" rx="10" transform="rotate(24 180 73)" fill="#4a4570"/><circle cx="140" cy="190" r="118" fill="#2c2850"/><path d="M40 232a118 118 0 00216-10 124 124 0 01-216 10z" fill="#0005"/><ellipse cx="92" cy="132" rx="30" ry="18" transform="rotate(-40 92 132)" fill="#fff" opacity=".35"/><circle cx="102" cy="186" r="19" fill="#fff"/><circle cx="178" cy="186" r="19" fill="#fff"/><circle cx="107" cy="189" r="9" fill="#22163f"/><circle cx="173" cy="189" r="9" fill="#22163f"/><path d="M78 156l40 12M202 156l-40 12" stroke="#ff4b4b" stroke-width="9" stroke-linecap="round"/><path d="M104 236q36-26 72 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg>';
+// Hình các ô theo dịp, cùng khung 140x150 với cupcake
+ART.plate = function (c, num, y) { return '<circle cx="70" cy="' + y + '" r="20" fill="#fff" stroke="' + c + '" stroke-width="5"/><text x="70" y="' + (y + 9) + '" text-anchor="middle" font-size="25" fill="#43207a">' + num + '</text>'; };
+ART.items = {
+  cupcake: function (c, n, candle) { return ART.cupcake(c, n, candle); },
+  lixi: function (c, n) {
+    var p = '', i; for (i = 0; i < 5; i++) p += '<ellipse cx="70" cy="33" rx="7" ry="11" fill="#ffd23f" transform="rotate(' + i * 72 + ' 70 45)"/>';
+    return '<svg viewBox="0 0 140 150"><ellipse cx="70" cy="144" rx="42" ry="5" fill="#0003"/><g transform="rotate(' + (n % 2 ? -4 : 4) + ' 70 75)"><rect x="24" y="8" width="92" height="132" rx="12" fill="#e3202f"/><rect x="30" y="14" width="80" height="120" rx="8" fill="none" stroke="#ffd23f" stroke-width="3"/><path d="M24 20q0-12 12-12h68q12 0 12 12v14q-46 34-92 0z" fill="#ff4350"/><path d="M24 34q46 34 92 0" fill="none" stroke="#b30f1e" stroke-width="3"/>' + p + '<circle cx="70" cy="45" r="6" fill="#ff7b3a"/><path d="M34 122q8-10 16 0M90 122q8-10 16 0" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>' + ART.plate('#ffb627', n, 98) + '</g></svg>';
+  },
+  lantern: function (c, n) {
+    var a = [], b = [], i, t; for (i = 0; i < 10; i++) { t = -Math.PI / 2 + i * Math.PI / 5; a.push((70 + Math.cos(t) * (i % 2 ? 27 : 60)).toFixed(1) + ' ' + (72 + Math.sin(t) * (i % 2 ? 27 : 60)).toFixed(1)); if (!(i % 2)) b.push('M70 72L' + a[i]); }
+    return '<svg viewBox="0 0 140 150"><path d="M70 0v14" stroke="#ffd23f" stroke-width="4"/><circle cx="70" cy="72" r="58" fill="' + c + '" opacity=".28" stroke="#ffd23f" stroke-width="5"/><path d="M' + a.join('L') + 'z" fill="' + c + '" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="' + b.join('') + '" stroke="#fff" stroke-width="2.500" opacity=".7"/><path d="M70 130v18M61 131l-5 15M79 131l5 15" stroke="#ff4b4b" stroke-width="4" stroke-linecap="round"/>' + ART.plate('#ffb627', n, 72) + '</svg>';
+  },
+  gift: function (c, n) { return '<svg viewBox="0 0 140 150"><ellipse cx="70" cy="144" rx="48" ry="5" fill="#0003"/><rect x="24" y="58" width="92" height="84" rx="8" fill="' + c + '"/><path d="M24 58h92v12H24z" fill="#0002"/><rect x="16" y="40" width="108" height="26" rx="8" fill="' + c + '"/><path d="M16 48q0-8 8-8h92q8 0 8 8z" fill="#fff" opacity=".35"/><path d="M60 40h20v102H60z" fill="#ffe14d"/><path d="M70 40Q34 44 34 24T54 10q14 4 16 30zM70 40q36 4 36-16T86 10Q72 14 70 40z" fill="#ffe14d" stroke="#e0a100" stroke-width="3"/><circle cx="70" cy="37" r="8" fill="#ffb627"/>' + ART.plate(c, n, 106) + '</svg>'; },
+  flower: function (c, n) { var p = '', i; for (i = 0; i < 8; i++) p += '<ellipse cx="70" cy="27" rx="17" ry="25" fill="' + c + '" stroke="#fff" stroke-opacity=".6" stroke-width="2" transform="rotate(' + i * 45 + ' 70 60)"/>'; return '<svg viewBox="0 0 140 150"><path d="M70 80q6 34 0 66" stroke="#2f9e4f" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M71 128q8-26 36-24-6 26-36 24zM70 138q-8-24-34-20 6 24 34 20z" fill="#4cc76b"/>' + p + '<circle cx="70" cy="60" r="25" fill="#ffd23f"/>' + ART.plate('#ffb627', n, 60) + '</svg>'; }
+};
 ART.icons = {
   cup: function () { return ART.cupcake('#ff7fb2', '28', true).replace('0 0 140 150', '-6 -36 152 186'); },
   wheel: function () { var s = '', i, a, b, r = Math.PI / 4; for (i = 0; i < 8; i++) { a = i * r; b = a + r; s += '<path d="M75 75L' + (75 + 62 * Math.cos(a)) + ' ' + (75 + 62 * Math.sin(a)) + 'A62 62 0 0 1 ' + (75 + 62 * Math.cos(b)) + ' ' + (75 + 62 * Math.sin(b)) + 'z" fill="' + COLORS[i] + '"/>'; } return '<svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="72" fill="#fff"/>' + s + '<circle cx="75" cy="75" r="17" fill="#fff"/><path d="M75 65l3 7h8l-6 5 2 8-7-5-7 5 2-8-6-5h8z" fill="#ffb627"/><path d="M60 0h30L75 26z" fill="#ff2e4d" stroke="#fff" stroke-width="3"/></svg>'; },
@@ -190,6 +217,8 @@ ART.icons = {
 var stage = $('#stage');
 function fit() { var s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'translate(' + (innerWidth - 1920 * s) / 2 + 'px,' + (innerHeight - 1080 * s) / 2 + 'px) scale(' + s + ')'; }
 addEventListener('resize', fit); fit();
+// Trình duyệt hay tự cuộn khi đưa tiêu điểm tới nút ở mép, kéo trôi thanh tiêu đề: giữ nguyên chỗ
+stage.addEventListener('scroll', function () { stage.scrollTop = stage.scrollLeft = 0; }); addEventListener('scroll', function () { scrollTo(0, 0); });
 var toastT;
 function toast(s, ms) { var t = $('#toast'); t.textContent = s; t.className = 'on'; clearTimeout(toastT); toastT = setTimeout(function () { t.className = ''; }, ms || 2800); }
 
@@ -227,7 +256,8 @@ addEventListener('keydown', function (e) {
 });
 function back() {
   var ms = $$('#modals .modal'); if (ms.length) { ms[ms.length - 1].close(); return; }
-  if (S.game) goLobby();
+  if (S.game) { goLobby(); return; }
+  if (/[?&]app=1/.test(location.search)) modal({ html: '<h3>Thoát Đấu trường tiệc vui?</h3>', buttons: [['Chơi tiếp', 'yellow'], ['Thoát', 'pink', function () { window.close(); }]] });
 }
 // Nút Back của trình duyệt tivi: quay về sảnh thay vì rời trang
 history.replaceState({ d: 0 }, ''); history.pushState({ d: 1 }, '');
@@ -236,20 +266,24 @@ addEventListener('popstate', function () { if (S.game || $('#modals .modal')) { 
 // ================================================================ Người chơi
 var cache = {};
 function makePlayer(id, o) { var p = cache[id] || (cache[id] = { id: id }); for (var k in o) p[k] = o[k]; return p; }
-var players = [];
+var players = [], away = [];
+function isStar(num, name) { return S.cup.occ === 'birthday' && (num ? num === S.cup.star.num : !!S.cup.star.name && S.cup.star.name === name); }
+// Bạn vắng mặt chỉ nhớ trong ngày
+var today = new Date().toDateString(), absent = (function () { var a = store.get('absent', {}); return a.day === today ? a.ids : []; })();
+function flipAbsent(id) { var i = absent.indexOf(id); if (i < 0) absent.push(id); else absent.splice(i, 1); store.set('absent', { day: today, ids: absent }); rebuild(); sendInfo(); return i < 0; }
 function rebuild() {
-  var list = [], linked = {};
+  var list = [], linked = {}; away = [];
   net.players.forEach(function (q) { var h = q.hello || {}; if (h.ok && h.sid && S.classOn && !linked[h.sid]) linked[h.sid] = q; });
   if (S.classOn) S.roster.forEach(function (r) {
     var q = linked[r.id], h = q ? q.hello : null;
-    list.push(makePlayer('c' + r.id, { num: r.id, name: r.name, label: pad(r.id) + '. ' + r.name, avatar: h && avatar(h.avatar) || D.AVATARS[(r.id - 1) % D.AVATARS.length], team: h && h.team || (r.id % 2 ? 'blue' : 'red'), slot: q ? q.slot : -1, online: q ? q.online : false, star: r.id === D.BIRTHDAY_ID }));
+    (absent.indexOf(r.id) >= 0 && !q ? away : list).push(makePlayer('c' + r.id, { num: r.id, name: r.name, label: pad(r.id) + '. ' + r.name, avatar: h && avatar(h.avatar) || D.AVATARS[(r.id - 1) % D.AVATARS.length], team: h && h.team || (r.id % 2 ? 'blue' : 'red'), slot: q ? q.slot : -1, online: q ? q.online : false, star: isStar(r.id) }));
   });
   net.players.forEach(function (q) {
     var h = q.hello || {}; if (!h.ok || linked[h.sid] === q) return;
     var nm = String(h.name || 'Khách').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Khách';
-    list.push(makePlayer('g' + q.id, { num: 0, name: nm, label: nm, avatar: avatar(h.avatar) || '🐯', team: h.team === 'red' ? 'red' : 'blue', slot: q.slot, online: q.online, star: false }));
+    list.push(makePlayer('g' + q.id, { num: 0, name: nm, label: nm, avatar: avatar(h.avatar) || '🐯', team: h.team === 'red' ? 'red' : 'blue', slot: q.slot, online: q.online, star: isStar(0, nm) }));
   });
-  S.manual.forEach(function (m) { list.push(makePlayer(m.id, { num: 0, name: m.name, label: m.name, avatar: m.avatar, team: m.team, slot: -1, online: false, star: false })); });
+  S.manual.forEach(function (m) { list.push(makePlayer(m.id, { num: 0, name: m.name, label: m.name, avatar: m.avatar, team: m.team, slot: -1, online: false, star: isStar(0, m.name) })); });
   players = list; drawPlayers();
 }
 function avatar(a) { return D.AVATARS.indexOf(a) >= 0 ? a : ''; }
@@ -288,7 +322,8 @@ function sendView(slot) {
 }
 function setView(f) { S.view = f; sendView(); }
 function buzz(p, k, extra) { if (p && p.slot >= 0) net.send(p.slot, { t: 'fx', k: k, m: extra || '' }); }
-net.on('ready', drawQR); net.on('status', drawNet);
+// Chạy từ file trong app tivi thì điện thoại vẫn mở tay cầm trên trang web
+net.on('ready', function () { if (location.protocol === 'file:') net.url = D.SITE + 'controller.html?room=' + net.room; drawQR(); }); net.on('status', drawNet);
 net.on('join', function (q) { sendInfo(q.slot); changed(q); });
 net.on('back', function (q) { sendInfo(q.slot); changed(q); });
 net.on('leave', function () { rebuild(); sendInfo(); });
@@ -312,12 +347,108 @@ function emo(p, e) {
   var n = el('<div style="left:' + (100 + R(1700)) + 'px"><b>' + e + '</b><i>' + esc(p.name) + '</i></div>'); $('#emos').appendChild(n); setTimeout(function () { n.remove(); }, 2800);
 }
 
+// ================================================================ Bộ câu hỏi: có sẵn (data.js) + file cau-hoi-moi.txt trên trang + bảng Google Sheets + câu tự thêm trong máy
+var Bank = (function () {
+  var site = [], sheet = [], own = [], state = { sheet: '' };
+  function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim(); }
+  function section(name) {
+    var n = norm(name), big = /nguoi lon|ban be/.test(n);
+    if (/duoi hinh/.test(n)) return big ? 'rebus-friends' : 'rebus-family'; if (/xau chuoi/.test(n)) return big ? 'scramble-friends' : 'scramble-family';
+    if (/tieng anh|english/.test(n)) return 'en'; if (big) return 'friends'; if (/tieng viet/.test(n)) return 'viet'; return 'kids';
+  }
+  // "15/01-28/02": năm nào cũng lặp lại, qua được giao thừa
+  function inSeason(h) { var m = /(\d{1,2})\/(\d{1,2})\s*-\s*(\d{1,2})\/(\d{1,2})/.exec(h); if (!m) return null; var d = new Date(), t = (d.getMonth() + 1) * 100 + d.getDate(), a = m[2] * 100 + +m[1], b = m[4] * 100 + +m[3]; return a <= b ? t >= a && t <= b : t >= a || t <= b; }
+  function valid(sec, r) {
+    if (!r[0] || !r[1]) return false; if (/^scramble/.test(sec)) return norm(r[0]).replace(/ /g, '').length <= 28; if (/^rebus/.test(sec)) return norm(r[1]).replace(/ /g, '').length <= 28; if (sec === 'en') return true;
+    var s = {}; return r.length >= 3 && r.slice(1).every(function (x) { return s[x] ? false : (s[x] = 1); });
+  }
+  function clean(r) { r = r.map(function (x) { return String(x).normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, 160); }); while (r.length && !r[r.length - 1]) r.pop(); return r.slice(0, 5); }
+  // Trả về {list: [{sec, r, hot}], bad: các dòng không đọc được}
+  function parse(text, def) {
+    var sec = def || 'kids', season = null, out = [], bad = [];
+    String(text).slice(0, 200000).split(/\r?\n/).forEach(function (l) {
+      l = l.trim(); if (!l || l[0] === '#') return; var h = /^\[(.+)\]$/.exec(l); if (h) { sec = section(h[1]); season = inSeason(h[1]); return; }
+      var r = clean(l.split(/[|\t]/)); if (!valid(sec, r)) { bad.push(l); return; } if (season === false) return; out.push({ sec: sec, r: r, hot: season === true });
+    });
+    return { list: out, bad: bad };
+  }
+  function csv(t) {
+    var rows = [[]], c = '', q = false, i, ch; t = String(t).replace(/^\uFEFF/, '');
+    for (i = 0; i < t.length; i++) { ch = t[i]; if (q) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; } else if (ch === '"') q = true; else if (ch === ',') { rows[rows.length - 1].push(c); c = ''; } else if (ch === '\n') { rows[rows.length - 1].push(c); c = ''; rows.push([]); } else if (ch !== '\r') c += ch; }
+    rows[rows.length - 1].push(c); return rows;
+  }
+  // Đọc theo tên cột nên đổi thứ tự cột cũng được
+  function fromSheet(t) { return fromRows(csv(t)); }
+  function fromRows(rows) {
+    var at = {}, wrong = [], start = -1, i;
+    for (i = 0; i < Math.min(5, rows.length) && start < 0; i++) if (rows[i].some(function (x) { return norm(x) === 'cau hoi'; })) start = i;
+    if (start < 0) return null;
+    rows[start].forEach(function (x, k) { var n = norm(x); if (n === 'cau hoi') at.q = k; else if (/dung/.test(n) && at.ok === undefined) at.ok = k; else if (/sai/.test(n)) wrong.push(k); else if (/^game|^tro choi/.test(n)) at.game = k; else if (/^mon|^loai|^chu de/.test(n)) at.sec = k; });
+    if (at.ok === undefined) return null; var out = [];
+    rows.slice(start + 1).forEach(function (r) {
+      var g = at.game === undefined ? '' : norm(r[at.game]); if (g && !/tat ca|dau truong/.test(g)) return;
+      var sec = section(at.sec === undefined ? '' : r[at.sec]), x = clean([r[at.q] || '', r[at.ok] || ''].concat(wrong.map(function (k) { return r[k] || ''; }).filter(function (s) { return s.trim(); })));
+      if (valid(sec, x)) out.push({ sec: sec, r: x, hot: true });
+    }); return out;
+  }
+  // Nhận link bảng tính dán nguyên từ trình duyệt
+  function urls(link) {
+    var m, gid = /[#&?]gid=(\d+)/.exec(link || ''), g = gid ? '&gid=' + gid[1] : '', B = 'https://docs.google.com/spreadsheets/d/';
+    if ((m = /docs\.google\.com\/spreadsheets\/d\/e\/([\w-]{20,})/.exec(link || ''))) return [B + 'e/' + m[1] + '/pub?output=csv' + g];
+    if ((m = /docs\.google\.com\/spreadsheets\/d\/([\w-]{20,})/.exec(link || ''))) return [B + m[1] + '/gviz/tq?tqx=out:csv&headers=1&sheet=CauHoi', B + m[1] + '/export?format=csv' + g];
+    return null;
+  }
+  function link() { return store.get('sheet', '') || D.SHEET || ''; }
+  function get(u) { return fetch(u + (u.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }
+  // App trên tivi mở file ở trong máy (file://) nên Google không cho fetch: lấy bằng thẻ script (JSONP), đổi về dạng CSV
+  function jsonp(id) {
+    return new Promise(function (ok, no) {
+      var n = 'sheetCb' + Date.now(), s = document.createElement('script'), t = setTimeout(end, 12000);
+      function end() { clearTimeout(t); s.remove(); no(new Error('jsonp')); }
+      window[n] = function (d) {
+        clearTimeout(t); s.remove(); if (!d || !d.table) { no(new Error('bang')); return; }
+        var q = function (x) { return '"' + String(x === null || x === undefined ? '' : x).replace(/"/g, '""') + '"'; };
+        ok([d.table.cols.map(function (c) { return q(c.label); }).join(',')].concat(d.table.rows.map(function (r) { return r.c.map(function (c) { return q(c ? (c.f !== undefined && c.f !== null ? c.f : c.v) : ''); }).join(','); })).join('\n'));
+      };
+      s.onerror = end; s.src = 'https://docs.google.com/spreadsheets/d/' + id + '/gviz/tq?tqx=out:json;responseHandler:' + n + '&headers=1&sheet=CauHoi&t=' + Date.now(); document.head.appendChild(s);
+    });
+  }
+  function read(u) { var m = /\/d\/([\w-]{20,})\/gviz/.exec(u); return m && location.protocol === 'file:' ? jsonp(m[1]) : get(u); }
+  function loadSheet() {
+    var us = urls(link()); if (!us) { sheet = []; state.sheet = ''; return Promise.resolve(false); }
+    var old = store.get('sheet-old', ''); state.sheet = 'wait';
+    return us.reduce(function (p, u) { return p.catch(function () { return read(u).then(function (t) { var l = fromSheet(t); if (!l) throw new Error('cot'); store.set('sheet-old', t.slice(0, 400000)); sheet = l; state.sheet = 'ok'; return true; }); }); }, Promise.reject()).catch(function () { sheet = old && fromSheet(old) || []; state.sheet = 'fail'; return false; });
+  }
+  function loadSite() { return get((location.protocol === 'file:' ? D.SITE : '') + 'cau-hoi-moi.txt').then(function (t) { store.set('site-old', t); return t; }, function () { return store.get('site-old', ''); }).then(function (t) { site = parse(t).list; }); }
+  function setOwn(t) { var p = parse(t, S.mode === 'friends' ? 'friends' : 'kids'); own = p.list; own.forEach(function (x) { x.hot = true; }); store.set('own', t); return p; }
+  own = parse(store.get('own', '')).list; own.forEach(function (x) { x.hot = true; });
+  function mine() { return own.concat(sheet); }
+  function only() { return store.get('only', false) && mine().some(function (x) { return ['kids', 'viet', 'friends', 'en'].indexOf(x.sec) >= 0; }); }
+  function of(sec, base) {
+    var m = mine().filter(function (x) { return x.sec === sec; }); if (only() && m.length) return m;
+    var s = {}, all = m.concat(site.filter(function (x) { return x.sec === sec; }), (base || []).map(function (r) { return { sec: sec, r: r }; }));
+    return all.filter(function (x) { var k = x.r[0] + '|' + x.r[1]; return s[k] ? false : (s[k] = 1); });
+  }
+  // Câu chưa gặp ra trước, trong đó câu tự thêm và câu theo mùa ra sớm hơn; nhớ cả sau khi tắt tivi
+  function smart(sec, base) {
+    var left = [], seen = store.get('seen', []);
+    function key(x) { var h = 7, t = x.r[0] + x.r[1], i; for (i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h; }
+    return function () {
+      if (!left.length) { var s = {}; seen.forEach(function (k) { s[k] = 1; }); left = of(sec, base).map(function (x) { return { x: x, w: Math.random() * (s[key(x)] ? 1 : x.hot ? 6 : 3) + (s[key(x)] ? 0 : 1) }; }).sort(function (a, b) { return a.w - b.w; }); }
+      var x = left.pop().x; seen = store.get('seen', []).filter(function (k) { return k !== key(x); }); seen.push(key(x)); store.set('seen', seen.slice(-700)); return x.r;
+    };
+  }
+  loadSite(); loadSheet();
+  return { smart: smart, of: of, parse: parse, setOwn: setOwn, only: only, mine: mine, urls: urls, link: link, state: state, fromSheet: fromSheet, reload: function () { return Promise.all([loadSite(), loadSheet()]); },
+    counts: function () { return { base: D.QUIZ.kids.length + D.QUIZ.viet.length + D.QUIZ.friends.length, site: site.length, hot: site.filter(function (x) { return x.hot; }).length, sheet: sheet.length, own: own.length }; } };
+})();
+
 // ================================================================ Sảnh chờ
 var GAMES = [], TIMERS = [];
 $('#lobby').innerHTML =
   '<div class="lt"><div class="logo"><span>ĐẤU TRƯỜNG</span><b>TIỆC VUI</b></div>' +
   '<div class="modes"><button class="mode btn" data-m="family"><b>👨‍👩‍👧 TIỆC GIA ĐÌNH &amp; LỚP 1A2</b><i>Trò chơi cho bé 6 tuổi và cả nhà</i></button><button class="mode btn" data-m="friends"><b>🥳 TIỆC HỘI BẠN BÈ</b><i>Câu đố và thử thách cho người lớn</i></button></div></div>' +
-  '<button class="eng btn"><span></span></button><div class="grid"></div>' +
+  '<button class="eng btn"><span></span></button><button class="btn small violet bank">📝 Bộ câu hỏi</button><div class="grid"></div>' +
   '<aside><div class="qr"><div class="code"></div><div class="how"><b>Quét mã để vào chơi</b><p class="net"></p><p class="url"></p></div></div>' +
   '<button class="btn yellow load">🎒 NẠP DANH SÁCH LỚP 1A2</button><div class="who"><div class="wh"><b></b><button class="btn small cyan add">＋ Thêm tên</button><button class="btn small pink clr">Xóa</button></div><div class="chips"></div></div></aside>' +
   '<button class="btn round cyan sound" title="Âm thanh">🔊</button>';
@@ -340,14 +471,39 @@ function drawQR() {
 net.on('noqr', function () { $('.code').textContent = net.url; });
 function drawPlayers() {
   var n = players.length, ph = phones().length;
-  $('.wh b').textContent = n ? n + ' người chơi' + (ph ? ' · 📱 ' + ph : '') : 'Chưa có ai trong sảnh';
-  $('.chips').className = 'chips' + (n > 32 ? ' many' : n > 14 ? '' : ' few');
-  $('.chips').innerHTML = players.map(function (p) { return '<div class="chip ' + p.team + (p.slot >= 0 && !p.online ? ' off' : '') + '">' + face(p) + '<span>' + esc(p.label) + '</span>' + (p.slot >= 0 ? '<i>📱</i>' : '') + '</div>'; }).join('') || '<p class="none">Quét mã QR, nạp danh sách lớp hoặc bấm Thêm tên.<br>Chưa có ai thì 8 bạn thú sẽ vào chơi cùng!</p>';
+  $('.wh b').textContent = n ? n + ' người' + (away.length ? ', vắng ' + away.length : ' chơi') + (ph ? ' · 📱 ' + ph : '') : 'Chưa có ai trong sảnh';
+  $('.chips').className = 'chips' + (n + away.length > 32 ? ' many' : n + away.length > 14 ? '' : ' few');
+  var all = players.concat(away).sort(function (a, b) { return (a.num || 99) - (b.num || 99); });
+  $('.chips').innerHTML = all.map(function (p) { return '<div ' + (p.num ? 'tabindex="0" data-n="' + p.num + '" ' : '') + 'class="chip ' + (p.num ? 'pickable ' : '') + (away.indexOf(p) >= 0 ? 'away ' : '') + p.team + (p.slot >= 0 && !p.online ? ' off' : '') + '">' + face(p) + '<span>' + esc(p.label) + '</span>' + (p.slot >= 0 ? '<i>📱</i>' : '') + '</div>'; }).join('') || '<p class="none">Quét mã QR, nạp danh sách lớp hoặc bấm Thêm tên.<br>Chưa có ai thì 8 bạn thú sẽ vào chơi cùng!</p>';
+  $$('.chips [data-n]').forEach(function (c) { c.onclick = function () { var k = +c.dataset.n, r = S.roster.filter(function (x) { return x.id === k; })[0], gone = flipAbsent(k), e = $('.chips [data-n="' + k + '"]'); if (e) e.focus(); if (away.length || !gone) toast(r.name + (gone ? ' vắng mặt, tạm nghỉ mọi trò' : ' đã có mặt')); }; });
   $('.load').innerHTML = S.classOn ? '✅ ĐÃ NẠP LỚP 1A2 (' + S.roster.length + ' BẠN)' : '🎒 NẠP DANH SÁCH LỚP 1A2 (' + (S.roster.length || 28) + ' BẠN)';
 }
+// ---------------------------------------------------------------- Khung quản lý bộ câu hỏi
+$('.bank').onclick = function () {
+  function stat() {
+    var c = Bank.counts(), st = Bank.state.sheet;
+    return '<span>📦 Có sẵn <b>' + c.base + '</b></span><span>🆕 Mới trên trang <b>' + c.site + '</b>' + (c.hot ? ' (đang mùa ' + c.hot + ')' : '') + '</span><span>📊 Google Sheets <b>' + (st === 'ok' || c.sheet ? c.sheet : st === 'wait' ? '…' : 0) + '</b>' + (st === 'fail' ? ' ⚠️' : '') + '</span><span>✍️ Tự thêm <b>' + c.own + '</b></span>';
+  }
+  var m = modal({ cls: 'wide bankbox', x: 1, onclose: function () { inbox = null; sendInfo(); }, html: '<h3>Bộ câu hỏi</h3><div class="stat"></div><div class="way"><b>📊 Bảng Google Sheets của bạn</b><p class="sm">Mỗi dòng một câu, cột: Game, Câu hỏi, Đáp án đúng, Sai 1, Sai 2, Sai 3. Nhớ bật chia sẻ "Bất kỳ ai có đường liên kết". Thêm câu trong bảng thì lần mở sau game tự có.</p><div class="ln"><input class="lk" placeholder="Dán link bảng tính vào đây"><button class="btn small cyan gs">Nối bảng</button></div></div>' +
+    '<div class="way"><b>✍️ Hoặc gõ nhanh vài câu, chỉ lưu trong máy này</b><p class="sm">Mỗi dòng: Câu hỏi | đáp án đúng | sai | sai | sai. Gõ bằng điện thoại: ở màn hình chờ bấm <u>Gửi câu hỏi hoặc link bảng tính</u>.</p><textarea></textarea></div>',
+    buttons: [['Lưu câu tự thêm', 'yellow', function () { report(Bank.setOwn($('textarea', m).value)); show(); return true; }], ['', 'violet only', function () { store.set('only', !store.get('only', false)); show(); return true; }], ['↻ Lấy câu mới', 'cyan', function () { toast('Đang lấy câu mới…'); Bank.reload().then(function () { show(); toast(Bank.state.sheet === 'fail' ? FAIL : 'Đã lấy câu mới nhất'); }); return true; }]] });
+  var FAIL = 'Chưa đọc được bảng. Kiểm tra quyền chia sẻ và dòng tên cột nhé';
+  function report(p) { toast(p.bad.length ? 'Đã lưu ' + p.list.length + ' câu. Chưa đọc được: ' + p.bad[0].slice(0, 50) : 'Đã lưu ' + p.list.length + ' câu', 5000); }
+  function show() { if (!m.parentNode) return; $('.stat', m).innerHTML = stat(); $('.only', m).textContent = store.get('only', false) ? '🎯 Chỉ hỏi câu của tôi: BẬT' : '🎯 Chỉ hỏi câu của tôi: TẮT'; }
+  function sheet(t) {
+    t = t.trim(); if (t && !Bank.urls(t)) { toast('Đây chưa phải link Google Sheets'); return false; }
+    store.set('sheet', t); store.set('sheet-old', ''); $('.lk', m).value = t; Bank.reload().then(function (r) { show(); if (t) toast(Bank.state.sheet === 'ok' ? 'Đã nối bảng, có ' + Bank.counts().sheet + ' câu dùng được' : FAIL, 5000); }); show(); return true;
+  }
+  $('textarea', m).value = store.get('own', ''); $('.lk', m).value = Bank.link(); $('.gs', m).onclick = function () { sheet($('.lk', m).value); }; show(); Bank.reload().then(show);
+  inbox = { kind: 'quiz', take: function (t) {
+    if (/docs\.google\.com/.test(t)) return sheet(t) ? 'Tivi đang nối bảng tính, xem kết quả trên tivi.' : 'Link chưa đúng, hãy dán link Google Sheets.';
+    var o = $('textarea', m).value, p = Bank.parse(t, S.mode === 'friends' ? 'friends' : 'kids'); if (!p.list.length) return 'Chưa đọc được câu nào. Mỗi dòng: Câu hỏi | đúng | sai | sai | sai.';
+    $('textarea', m).value = (o ? o.replace(/\s+$/, '') + '\n' : '') + t.trim(); Bank.setOwn($('textarea', m).value); show(); toast('Điện thoại vừa thêm ' + p.list.length + ' câu'); return 'Tivi đã thêm ' + p.list.length + ' câu.' + (p.bad.length ? ' Có ' + p.bad.length + ' dòng chưa đọc được.' : '');
+  } }; sendInfo();
+};
 $('.load').onclick = function () {
   if (S.classOn) { classMenu(); return; }
-  if (S.roster.length) { S.classOn = true; rebuild(); sendInfo(); A.win(); FX.confetti(90); toast('Đã nạp ' + S.roster.length + ' bạn vào sảnh!'); return; }
+  if (S.roster.length) { S.classOn = true; rebuild(); sendInfo(); A.win(); FX.confetti(90); toast('Đã nạp ' + S.roster.length + ' bạn. Bạn nào vắng thì bấm vào tên bạn đó.', 5000); return; }
   askRoster();
 };
 function classMenu() {
@@ -391,49 +547,83 @@ function countdown(then) {
   var n = 3, m = el('<div class="cd"></div>'); $('#game').appendChild(m);
   (function step() { m.innerHTML = '<b>' + (n || 'BẮT ĐẦU!') + '</b>'; A.count(!n); if (n--) after(800, step); else after(650, function () { m.remove(); then(); }); })();
 }
-// ================================================================ 1. Tiệc 28 cupcake
+// ================================================================ 1. Tiệc cupcake: số ô theo số người, hình và quà theo dịp
+function occ() { var o = D.OCCASIONS.filter(function (x) { return x.id === S.cup.occ; })[0]; return o || D.OCCASIONS[0]; }
+function saveCup() { store.set('cup', S.cup); rebuild(); sendInfo(); }
 (function () {
-  var opened = {}, root, busy;
-  function gifts() { var a = store.get('gifts-' + S.mode, null) || D.GIFTS[S.mode]; return a; }
-  function owner(i) { return players.filter(function (p) { return p.num === i; })[0]; }
-  function draw() {
-    root.innerHTML = '<div class="cakes"></div>';
-    for (var i = 1; i <= 28; i++) (function (i) {
-      var p = owner(i), star = i === D.BIRTHDAY_ID;
-      var c = el('<div class="cake pickable' + (opened[i] ? ' eaten' : '') + (star ? ' star' : '') + '" tabindex="0" style="animation-delay:' + (i % 7) * 60 + 'ms">' + ART.cupcake(star ? '#ff5fa8' : COLORS[(i * 3) % 8], i, star) + '<span>' + (p ? (star ? '👑 ' : '') + esc(p.name) : 'Bánh số ' + i) + '</span></div>');
-      c.dataset.i = i; c.onclick = function () { open(i); }; $('.cakes', root).appendChild(c);
-    })(i);
-    view();
+  var opened = {}, root, busy, tiles, lucky;
+  function make() {
+    var used = {}, k = 1, list = players.length > 1 ? players : [], n = S.cup.count || list.length || 28; players.forEach(function (p) { if (p.num) used[p.num] = 1; });
+    tiles = list.slice(0, n).map(function (p) { return { p: p, n: p.num || free() }; }); while (tiles.length < n) tiles.push({ p: null, n: free() });
+    function free() { while (used[k]) k++; used[k] = 1; return k; }
+    tiles.forEach(function (t) { t.key = t.p ? t.p.id : 'n' + t.n; t.star = !!(t.p && t.p.star) || (!t.p && occ().id === 'birthday' && !list.length && t.n === S.cup.star.num); });
+    if (!tiles.some(function (t) { return t.key === lucky; })) lucky = pick(tiles).key;
   }
-  function view() { setView(function (p) { return { k: 'cup', mine: p.num && p.num <= 28 && !opened[p.num] ? p.num : 0 }; }); }
-  function open(i) {
-    if (busy) return; busy = true; var c = $('[data-i="' + i + '"]', root), p = owner(i), text = String(gifts()[i - 1] || '🎁 Quà bí mật'), first = !opened[i]; opened[i] = 1;
-    c.classList.add('shake'); A.tone(300, 0, .5, 'sine', .2, 900);
+  function hero(t) { return occ().id === 'birthday' ? t.star : t.key === lucky; }
+  function saveKey() { return 'gifts-' + S.mode + (occ().id === 'birthday' ? '' : '-' + occ().id); }
+  function defaults(n) {
+    var o = occ(), base = D.GIFTS[S.mode].filter(function (_, i) { return i !== 7; }), a = (o.gifts || []).concat(base), st = o.id === 'birthday' ? S.cup.star.num : 0, out = [], k = 0, i;
+    for (i = 1; i <= n; i++) out.push(i === st ? D.GIFTS[S.mode][7] : a[k++ % a.length]); return out;
+  }
+  function most() { return Math.max.apply(0, tiles.map(function (t) { return t.n; })); }
+  function gifts() { var n = most(), s = store.get(saveKey(), null), d = defaults(n); return d.map(function (x, i) { return s && s[i] ? s[i] : x; }); }
+  function art(t, i, big) { return ART.items[occ().item](t.star ? '#ff5fa8' : COLORS[(t.n * 3) % 8], t.n, t.star && occ().id === 'birthday'); }
+  function name(t) { return t.p ? t.p.name : occ().word + ' ' + t.n; }
+  function draw() {
+    make(); $('#gname').textContent = occ().title; var n = tiles.length, best = 0, cols = 7, c, h;
+    for (c = 2; c <= 10; c++) { h = Math.min(970 / Math.ceil(n / c) - 46, 1800 / c * .98); if (h > best + 1) { best = h; cols = c; } } best = Math.min(best, 330);
+    var rows = Math.ceil(n / cols), cell = Math.min(970 / rows, best + 60);
+    root.innerHTML = '<div class="cakes" style="grid-template-columns:repeat(' + cols + ',1fr);padding-top:' + Math.max(0, (970 - cell * rows) / 2) + 'px"></div>'; var g = $('.cakes', root);
+    tiles.forEach(function (t, i) {
+      var e = el('<div class="cake pickable' + (opened[t.key] ? ' eaten' : '') + (t.star ? ' star' : '') + '" tabindex="0" style="height:' + cell + 'px;animation-delay:' + (i % cols) * 60 + 'ms">' + art(t) + '<span>' + (t.star ? '👑 ' : '') + esc(name(t)) + '</span></div>');
+      $('svg', e).style.height = best + 'px'; $('span', e).style.fontSize = clamp(Math.min(1800 / cols * .115, best * .16), 19, 34) + 'px'; e.dataset.i = t.n; e.onclick = function () { open(t); }; t.e = e; g.appendChild(e);
+    }); view();
+  }
+  function tileOf(p) { return tiles.filter(function (t) { return t.p === p; })[0]; }
+  function view() { setView(function (p) { var t = tileOf(p); return { k: 'cup', mine: t && !opened[t.key] ? occ().word + ' số ' + t.n : '', title: occ().title, icon: occ().icon }; }); }
+  function open(t) {
+    if (busy) return; busy = true; var text = String(gifts()[t.n - 1] || '🎁 Quà bí mật'), first = !opened[t.key]; opened[t.key] = 1; t.e.classList.add('shake'); A.tone(300, 0, .5, 'sine', .2, 900);
     after(520, function () {
-      busy = false; c.classList.remove('shake'); c.classList.add('eaten'); A.pop(); if (first) view();
-      if (i === D.BIRTHDAY_ID) return birthday(p, text);
-      FX.confetti(70); buzz(p, 'win', text); after(120, A.good);
-      modal({ cls: 'gift', html: '<div class="art">' + ART.cupcake(COLORS[(i * 3) % 8], i) + '</div><h3>' + (p ? esc(p.name) : 'Bánh số ' + i) + '</h3><div class="msg">' + esc(text) + '</div>', buttons: [['Tuyệt vời!', 'yellow']] });
+      busy = false; t.e.classList.remove('shake'); t.e.classList.add('eaten'); A.pop(); if (first) view(); if (hero(t)) return celebrate(t, text);
+      FX.confetti(70); buzz(t.p, 'win', text); after(120, A.good);
+      modal({ cls: 'gift', html: '<div class="art">' + art(t) + '</div><h3>' + esc(name(t)) + '</h3><div class="msg">' + esc(text) + '</div>', buttons: [['Tuyệt vời!', 'yellow']] });
     });
   }
-  function birthday(p, text) {
-    var sec = A.birthday() || 12; FX.confetti(200); FX.fireworks(Math.max(sec, 11)); buzz(p, 'win', 'CHÚC MỪNG SINH NHẬT!');
-    setTimeout(function () { FX.confetti(160); }, 5000);
-    modal({ cls: 'bday', html: '<div class="art">' + ART.cupcake('#ff5fa8', D.BIRTHDAY_ID, true) + '</div><h1>CHÚC MỪNG SINH NHẬT<br><b>CÔNG CHÚA' + (p ? ' ' + esc(up(p.name)) : '') + '!</b></h1><p>🎵 Happy Birthday to You 🎵</p><div class="msg">' + esc(text) + '</div>', buttons: [['Cảm ơn cả nhà! 💖', 'yellow'], ['Hát lại', 'pink', function () { FX.fireworks(A.birthday() || 12); return true; }]] });
+  function celebrate(t, text) {
+    var o = occ(), sing = function () { var s = A.song(o.id) || 12; FX.fireworks(Math.max(s, 11)); return true; }, b = o.id === 'birthday'; FX.confetti(200); sing(); buzz(t.p, 'win', o.banner + '!'); after(5000, function () { FX.confetti(160); });
+    var who = b ? (S.cup.honor + ' ' + (t.p ? up(t.p.name) : '')).trim() : t.p ? up(t.p.name) : '';
+    modal({ cls: 'bday o-' + o.id, html: '<div class="art">' + art(t) + '</div><h1>' + (b ? o.banner + '<br><b>' + esc(who || 'THẬT VUI') + '!</b>' : '<b>' + o.banner + '!</b>' + (who ? '<br>' + esc(who) + ' MỞ TRÚNG Ô MAY MẮN' : '')) + '</h1><p>🎵 ' + (b ? 'Happy Birthday to You' : esc(o.wish)) + ' 🎵</p><div class="msg">' + esc(text) + '</div>', buttons: [[b ? 'Cảm ơn cả nhà! 💖' : 'Tuyệt vời! 💖', 'yellow'], ['Hát lại', 'pink', sing]] });
+  }
+  function setup() {
+    FX.clear();
+    var m = modal({ cls: 'wide occ', x: 1, onclose: function () { if (S.game && S.game.id === 'cup') draw(); }, html: '<h3>Dịp nào hôm nay?</h3><div class="oc"></div><h3>Có bao nhiêu người?</h3><div class="cnt"><button class="btn small cyan au"></button><button class="btn small violet mi">−</button><b></b><button class="btn small violet pl">＋</button></div><p class="nt"></p><div class="bd"><h3>Hôm nay sinh nhật ai?</h3><div class="hn"></div><div class="sp"></div></div>', buttons: [['Xong', 'yellow']] });
+    function put(a, b, on, f) { var x = el('<button class="btn small ' + (on ? 'yellow' : 'ghost') + '">' + b + '</button>'); x.onclick = f; $(a, m).appendChild(x); }
+    function show() {
+      make(); ['.oc', '.hn', '.sp'].forEach(function (s) { $(s, m).innerHTML = ''; });
+      D.OCCASIONS.forEach(function (o) { put('.oc', o.icon + ' ' + o.name, o === occ(), function () { S.cup.occ = o.id; opened = {}; saveCup(); drawCard(); show(); }); });
+      $('.au', m).className = 'btn small au ' + (S.cup.count ? 'cyan' : 'yellow'); $('.au', m).textContent = players.length > 1 ? 'Theo số người trong sảnh (' + players.length + ')' : 'Mặc định (28)'; $('.cnt b', m).textContent = tiles.length;
+      $('.nt', m).textContent = S.classOn ? 'Bạn nào vắng thì ra sảnh bấm vào tên bạn đó, số ô tự giảm.' : 'Thêm người ở sảnh thì mỗi ô sẽ có tên.';
+      $('.bd', m).hidden = occ().id !== 'birthday';
+      ['CÔNG CHÚA', 'HOÀNG TỬ', 'BẠN', ''].forEach(function (h) { put('.hn', h ? '"' + h[0] + h.slice(1).toLowerCase() + '…"' : 'Chỉ ghi tên', S.cup.honor === h, function () { S.cup.honor = h; saveCup(); show(); }); });
+      tiles.forEach(function (t) { put('.sp', esc(t.p ? t.p.label : 'Số ' + t.n), t.star, function () { S.cup.star = t.p && !t.p.num ? { name: t.p.name } : { num: t.n }; saveCup(); show(); }); });
+    }
+    $('.au', m).onclick = function () { S.cup.count = 0; saveCup(); show(); };
+    function step(d) { S.cup.count = clamp(tiles.length + d, 2, D.MAX_TILES); saveCup(); show(); } $('.mi', m).onclick = function () { step(-1); }; $('.pl', m).onclick = function () { step(1); }; show();
   }
   function settings() {
-    var g = gifts(), m = modal({ cls: 'huge', x: 1, onclose: function () { inbox = null; sendInfo(); }, html: '<h3>Quà và thử thách trong 28 chiếc bánh</h3><p>Lưu trong máy này. Gõ trên điện thoại cho nhanh: ở màn hình chờ, bấm <u>Gửi quà 28 bánh</u>, mỗi dòng một ô.</p><div class="set">' +
+    FX.clear(); make(); var g = gifts(), m = modal({ cls: 'huge', x: 1, onclose: function () { inbox = null; sendInfo(); }, html: '<h3>Quà và thử thách: ' + esc(occ().title) + '</h3><p>Lưu trong máy này, mỗi dịp một bộ riêng. Gõ trên điện thoại cho nhanh: ở màn hình chờ, bấm <u>Gửi quà cho các ô</u>, mỗi dòng một ô.</p><div class="set' + (g.length > 32 ? ' tight' : '') + '">' +
       g.map(function (t, i) { return '<label><b>' + (i + 1) + '</b><input maxlength="120" value="' + esc(t) + '"></label>'; }).join('') + '</div>', buttons: [
-      ['Lưu lại', 'yellow', function () { store.set('gifts-' + S.mode, $$('.set input', m).map(function (x) { return x.value.trim(); })); toast('Đã lưu quà'); }],
-      ['Trả về mẫu có sẵn', 'cyan', function () { $$('.set input', m).forEach(function (x, i) { x.value = D.GIFTS[S.mode][i]; }); return true; }]] });
+      ['Lưu lại', 'yellow', function () { store.set(saveKey(), $$('.set input', m).map(function (x) { return x.value.trim(); })); toast('Đã lưu quà'); }],
+      ['Trả về mẫu có sẵn', 'cyan', function () { var d = defaults(g.length); $$('.set input', m).forEach(function (x, i) { x.value = d[i]; }); return true; }]] });
     inbox = { kind: 'gifts', take: function (t) {
-      var a = t.split(/\r?\n/).map(function (s) { return s.replace(/^\s*\d+\s*[.):]\s*/, '').trim().slice(0, 120); }).filter(Boolean).slice(0, 28);
+      var a = t.split(/\r?\n/).map(function (s) { return s.replace(/^\s*\d+\s*[.):]\s*/, '').trim().slice(0, 120); }).filter(Boolean).slice(0, g.length);
       $$('.set input', m).forEach(function (x, i) { if (a[i]) x.value = a[i]; }); toast('Điện thoại vừa gửi ' + a.length + ' ô quà, bấm Lưu lại nhé', 5000); return 'Tivi đã nhận ' + a.length + ' ô. Bấm Lưu lại trên tivi.';
     } }; sendInfo();
   }
-  GAMES.push({ id: 'cup', name: 'Tiệc 28 cupcake', desc: 'Mở bánh, nhận quà bí ẩn', start: function (r) {
-    root = r; busy = false; draw(); tool('↻ Làm mẻ bánh mới', function () { opened = {}; draw(); }); tool('⚙️', settings, 'violet');
-  }, msg: function (p, d) { if (d.t === 'cup' && p.num && !opened[p.num] && !$('#modals .modal')) open(p.num); } });
+  function drawCard() { var b = $('.c-cup b'); if (b) { b.textContent = occ().id === 'birthday' || occ().id === 'party' ? 'Tiệc cupcake' : occ().title; $('.c-cup i').textContent = occ().icon + ' ' + occ().name; } }
+  GAMES.push({ id: 'cup', name: 'Tiệc cupcake', desc: 'Mở bánh, nhận quà bí ẩn', card: drawCard, start: function (r) {
+    root = r; busy = false; draw(); tool('🎉 Dịp và số người', setup); tool('↻ Mở lại từ đầu', function () { if (busy) return; opened = {}; lucky = ''; draw(); }); tool('⚙️ Quà', settings, 'violet');
+  }, joined: function () { if (!busy && !$('#modals .modal')) draw(); }, msg: function (p, d) { var t = tileOf(p); if (d.t === 'cup' && t && !opened[t.key] && !$('#modals .modal')) open(t); } });
 })();
 
 // ================================================================ 2. Vòng quay kỳ diệu
@@ -546,16 +736,16 @@ function countdown(then) {
 
 // ================================================================ 4. Kéo co tri thức
 (function () {
-  var root, pos, st, topic = 'all', over, vocab = [], quiz;
-  Object.keys(D.VOCAB).forEach(function (k) { D.VOCAB[k].forEach(function (w) { vocab.push({ e: w[0], en: w[1], vi: w[2], g: k }); }); });
+  var root, pos, st, topic = 'all', over, vocab = [], quiz, KEYS = { en: 'en', viet: 'viet', quiz: 'kids' }, BASE = [];
+  Object.keys(D.VOCAB).forEach(function (k) { D.VOCAB[k].forEach(function (w) { vocab.push({ e: w[0], en: w[1], vi: w[2], g: k }); BASE.push(w); }); });
   var TOPICS = { all: '🎲 Trộn tất cả', en: '🔤 Tiếng Anh', math: '🔢 Toán', viet: '📚 Tiếng Việt', quiz: '💡 Đố vui' };
-  function topics() { return S.mode === 'friends' ? ['all', 'quiz', 'math'] : ['all'].concat(eng() ? ['en'] : [], ['math', 'viet', 'quiz']); }
+  function topics() { if (Bank.only()) { var has = function (k) { return Bank.mine().some(function (x) { return x.sec === k; }); }, own = S.mode === 'friends' ? (has('friends') ? ['quiz'] : []) : ['en', 'viet', 'quiz'].filter(function (t) { return has(KEYS[t]) && (t !== 'en' || eng()); }); if (own.length) return ['all'].concat(own); } return S.mode === 'friends' ? ['all', 'quiz', 'math'] : ['all'].concat(eng() ? ['en'] : [], ['math', 'viet', 'quiz']); }
   function mk(text, right, wrongs, o) { var a = shuffle([right].concat(wrongs)); return Object.assign({ q: text, a: a, k: a.indexOf(right) }, o); }
   function nums(n, lo) { var s = {}, a = []; while (a.length < 3) { var v = n + (R(2) ? 1 : -1) * (1 + R(n > 30 ? 12 : 3)); if (v >= (lo || 0) && v !== n && !s[v]) { s[v] = 1; a.push(v); } } return a.map(String); }
   var bag; function words() { return bag(); }
   var MAKE = {
     en: function () {
-      var w = words(), o = shuffle(vocab.filter(function (x) { return x.g === w.g && x.en !== w.en; })).slice(0, 3);
+      var v = words(), w = { e: v[0], en: v[1], vi: v[2] || '', g: (vocab.filter(function (x) { return x.en === v[1]; })[0] || {}).g }, o = shuffle(vocab.filter(function (x) { return (!w.g || x.g === w.g) && x.en !== w.en && x.e !== w.e; })).slice(0, 3); if (!w.vi) w.vi = w.e;
       if (R(2)) return mk('<span class="emo">' + w.e + '</span><small>Tiếng Anh là gì?</small>', w.en, o.map(function (x) { return x.en; }), { plain: w.e + ' tiếng Anh là gì?', after: w.en, tip: w.en + ' = ' + w.vi });
       return mk('<span class="en">🔊 ' + w.en + '</span><small>Tìm hình đúng!</small>', w.e, o.map(function (x) { return x.e; }), { plain: '🔊 ' + w.en, say: w.en, emo: 1, tip: w.en + ' = ' + w.vi });
     },
@@ -585,7 +775,7 @@ function countdown(then) {
   }
   function move() { $('.rope', root).style.transform = 'translate3d(' + (-340 + pos * 90) + 'px,0,0)'; }
   function next(t) {
-    if (over) return; var s = st[t], ks = topics().filter(function (k) { return k !== 'all'; }), kind = topic === 'all' ? pick(eng() ? ks.concat('en') : ks) : topic; s.n++; s.q = MAKE[kind](); s.bad = {}; s.lock = {}; s.open = true;
+    if (over) return; var s = st[t], ks = topics().filter(function (k) { return k !== 'all'; }), kind = topic === 'all' ? pick(eng() && !Bank.only() ? ks.concat('en') : ks) : topic; s.n++; s.q = MAKE[kind](); s.bad = {}; s.lock = {}; s.open = true;
     var x = $('section.' + t, root); $('.q', x).innerHTML = s.q.q; $('.q', x).className = 'q' + (s.q.plain.length > 44 ? ' long' : '');
     $('.as', x).innerHTML = ''; s.q.a.forEach(function (a, i) { var b = el('<button class="btn a' + i + (s.q.emo ? ' emo' : '') + (String(a).length > 14 ? ' long' : '') + '"><u>' + 'ABCD'[i] + '</u><span>' + esc(a) + '</span></button>'); b.onclick = function () { answer(t, i, null); }; $('.as', x).appendChild(b); });
     if (s.q.say) Say.en(s.q.say, t); teamView(t);
@@ -602,7 +792,7 @@ function countdown(then) {
       if (Math.abs(pos) >= 5) { win(t); return; } teamView(t); after(s.q.tip ? 1500 : 900, function () { next(t); });
     } else {
       s.bad[i] = 1; s.lock[who] = now + 2000; b[i].classList.add('no'); A.bad(); buzz(p, 'no');
-      var end = Object.keys(s.bad).length >= 2; if (end) { s.open = false; b[s.q.k].classList.add('ok'); } teamView(t); if (end) after(1700, function () { next(t); });
+      var end = Object.keys(s.bad).length >= Math.min(2, s.q.a.length - 1); if (end) { s.open = false; b[s.q.k].classList.add('ok'); } teamView(t); if (end) after(1700, function () { next(t); });
     }
   }
   function win(t) {
@@ -610,7 +800,7 @@ function countdown(then) {
     after(900, function () { var g; modal({ cls: 'gift win-' + t, html: '<div class="hero">🏆</div><h3>Chiến thắng thuộc về</h3><h1>' + (t === 'blue' ? 'ĐỘI XANH!' : 'ĐỘI ĐỎ!') + '</h1><p>Đội Xanh ' + st.blue.ok + ' câu đúng · Đội Đỏ ' + st.red.ok + ' câu đúng</p>', buttons: [['Đấu lại', 'yellow', function () { g = 1; begin(); }], ['Đổi chủ đề', 'cyan', function () { g = 1; menu(); }]], onclose: function () { if (!g && S.game) after(0, function () { if (!g) menu(); }); } }); });
   }
   GAMES.push({ id: 'tug', name: 'Kéo co tri thức', desc: 'Hai đội đấu trí cùng lúc', start: function (r) {
-    root = r; bag = deck(vocab); quiz = { viet: deck(D.QUIZ.viet), kids: deck(D.QUIZ.kids), friends: deck(D.QUIZ.friends) }; menu(); tool('↻ Chọn chủ đề', menu);
+    root = r; bag = Bank.smart('en', BASE); quiz = { viet: Bank.smart('viet', D.QUIZ.viet), kids: Bank.smart('kids', D.QUIZ.kids), friends: Bank.smart('friends', D.QUIZ.friends) }; menu(); tool('↻ Chọn chủ đề', menu);
   }, msg: function (p, d) { if (d.t === 'ans' && st && !over && d.n === st[p.team].n) answer(p.team, d.i | 0, p); },
     key: function (e) { if (over || !st) return; var k = e.keyCode - 48; if (k >= 1 && k <= 4) { answer('blue', k - 1); return true; } if (k >= 7 && k <= 9) { answer('red', k - 7); return true; } if (k === 0) { answer('red', 3); return true; } } });
 })();
@@ -677,7 +867,7 @@ function countdown(then) {
 (function () {
   var root, tab = 'rebus', decks, item, letters, slots, shown, hinted, done, score, buzzed, solved;
   function begin() {
-    done = false; solved = false; buzzed = null; hinted = false; clearTimers(); var x = decks[tab](); item = tab === 'rebus' ? { ans: x[1], hint: x[2], pic: x[0] } : { ans: x[0], hint: x[1] }; letters = item.ans.replace(/ /g, '').split('');
+    done = false; solved = false; buzzed = null; hinted = false; clearTimers(); var x = decks[tab](); item = tab === 'rebus' ? { ans: x[1], hint: x[2] || '', pic: x[0] } : { ans: x[0], hint: x[1] || '' }; letters = (item.ans = item.ans.toLocaleLowerCase('vi')).replace(/ /g, '').split('');
     slots = letters.map(function () { return ''; }); shown = {};
     root.innerHTML = '<div class="tabs"><button class="btn ' + (tab === 'rebus' ? 'yellow' : 'cyan') + '" data-b="rebus">🧩 Đuổi hình bắt chữ</button><button class="btn ' + (tab === 'scramble' ? 'yellow' : 'cyan') + '" data-b="scramble">🔀 Xâu chuỗi</button></div><div class="sc blue"><b>ĐỘI XANH</b><em>' + score.blue + '</em></div><div class="sc red"><b>ĐỘI ĐỎ</b><em>' + score.red + '</em></div>' +
       '<div class="kq">' + (tab === 'rebus' ? Array.from(item.pic.replace(/\uFE0F/g, '')).map(function (c, i) { return '<span style="animation-delay:' + i * 150 + 'ms">' + c + '️</span>'; }).join('<i>+</i>') : '<div class="tiles"></div>') + '</div><div class="slots"></div><div class="hint"></div><div class="bz"></div><div class="ctl"><button class="btn violet h1">💡 Gợi ý</button><button class="btn violet h2">🔠 Mở 1 chữ</button><button class="btn cyan an">👀 Đáp án</button><button class="btn yellow nx">Câu tiếp ➜</button></div>';
@@ -711,7 +901,7 @@ function countdown(then) {
     z.innerHTML = phones().length ? '<b>📱 Bấm chuông trên điện thoại để giành quyền trả lời</b>' : '<b>Ai đoán ra thì giơ tay thật nhanh!</b>';
   }
   function view() { if (!done || !solved) judge(); setView(function (p) { return { k: 'king', on: !done && !buzzed, mine: buzzed === p, who: buzzed ? buzzed.name : '' }; }); }
-  GAMES.push({ id: 'king', name: 'Vua Tiếng Việt', desc: 'Xâu chuỗi, đuổi hình bắt chữ', start: function (r) { root = r; score = { blue: 0, red: 0 }; decks = { rebus: deck(D.REBUS[S.mode]), scramble: deck(D.SCRAMBLE[S.mode]) }; begin(); tool('↻ Xóa điểm', function () { score = { blue: 0, red: 0 }; begin(); }); },
+  GAMES.push({ id: 'king', name: 'Vua Tiếng Việt', desc: 'Xâu chuỗi, đuổi hình bắt chữ', start: function (r) { root = r; score = { blue: 0, red: 0 }; decks = { rebus: Bank.smart('rebus-' + S.mode, D.REBUS[S.mode]), scramble: Bank.smart('scramble-' + S.mode, D.SCRAMBLE[S.mode]) }; begin(); tool('↻ Xóa điểm', function () { score = { blue: 0, red: 0 }; begin(); }); },
     msg: function (p, d) { if (d.t === 'buzz' && !done && !buzzed) { buzzed = p; A.buzz(); buzz(p, 'ok'); view(); } } });
 })();
 
@@ -719,6 +909,6 @@ GAMES.forEach(function (g) {
   var b = el('<button class="card btn c-' + g.id + '"><span class="ic">' + ART.icons[g.id]() + '</span><b>' + g.name + '</b><i>' + g.desc + '</i></button>');
   b.onclick = function () { play(g); }; $('.grid').appendChild(b);
 });
-rebuild(); drawNet();
-window.PARTY = { S: S, crew: crew, play: play, games: GAMES, net: net, setRoster: setRoster, Say: Say, get players() { return players; } };
+GAMES.forEach(function (g) { if (g.card) g.card(); }); rebuild(); drawNet();
+window.PARTY = { S: S, crew: crew, play: play, games: GAMES, net: net, setRoster: setRoster, Bank: Bank, rebuild: rebuild, Say: Say, get players() { return players; } };
 })();

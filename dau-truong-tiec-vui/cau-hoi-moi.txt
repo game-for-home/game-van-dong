@@ -1,0 +1,141 @@
+# KHO CÂU HỎI MỚI. Sửa file này trên GitHub, bấm Commit là mọi tivi có câu mới ở lần mở trang sau.
+#
+# Mỗi dòng một câu, đáp án ĐÚNG viết ngay sau câu hỏi, game tự trộn:
+#   Câu hỏi | đáp án đúng | sai | sai | sai
+# Tên mục nằm trong ngoặc vuông: [Đố vui], [Tiếng Việt], [Đố vui người lớn],
+#   [Tiếng Anh] viết kiểu:  emoji | từ tiếng Anh | nghĩa
+#   [Đuổi hình] hoặc [Đuổi hình người lớn] viết kiểu:  emoji | đáp án | gợi ý
+#   [Xâu chuỗi] hoặc [Xâu chuỗi người lớn] viết kiểu:  đáp án | gợi ý
+# Muốn câu chỉ hiện theo mùa thì thêm ngày/tháng: [Đố vui, 15/01-28/02]. Năm nào cũng lặp lại.
+# Dòng bắt đầu bằng dấu # là ghi chú, game bỏ qua.
+
+[Đố vui]
+Con gì đêm ngủ treo ngược trên cành? | Con dơi | Con gà | Con chó | Con cá
+Con gì mang túi trước bụng để đựng con? | Chuột túi | Con thỏ | Con hổ | Con cừu
+Muốn qua đường an toàn em đi ở đâu? | Vạch kẻ trắng | Giữa đường | Trên nắp cống | Sau ô tô
+Xe cứu hỏa thường có màu gì? | Màu đỏ | Màu hồng | Màu nâu | Màu tím
+Số điện thoại gọi cứu hỏa là số nào? | 114 | 113 | 115 | 111
+Con vật nào ngủ đông? | Con gấu | Con gà | Con bò | Con chó
+Có 5 cái kẹo, em ăn 2 cái, còn mấy cái? | 3 | 2 | 4 | 7
+Bên trong quả trứng gà có lòng trắng và gì nữa? | Lòng đỏ | Lòng xanh | Hạt | Nước cam
+Chiếc xe đạp có mấy bánh? | 2 | 3 | 4 | 1
+Con gì phun mực khi gặp nguy hiểm? | Con mực | Con cua | Con ốc | Con tôm
+Kim nào trên đồng hồ chạy nhanh nhất? | Kim giây | Kim phút | Kim giờ | Chạy bằng nhau
+Rau nào có màu cam, thỏ rất thích? | Cà rốt | Rau muống | Bắp cải | Súp lơ
+Trong truyện, Thánh Gióng cưỡi con gì? | Ngựa sắt | Voi | Hổ | Rồng
+Cô Tấm chui ra từ quả gì? | Quả thị | Quả dưa | Quả bưởi | Quả mít
+
+[Tiếng Việt]
+"Trên" trái nghĩa với từ nào? | dưới | trong | ngoài | trước
+"To" trái nghĩa với từ nào? | nhỏ | cao | dài | rộng
+"Sạch" trái nghĩa với từ nào? | bẩn | đẹp | mới | khô
+"Mở" trái nghĩa với từ nào? | đóng | bật | kéo | đẩy
+Chữ nào còn thiếu: con ...oi 🐘 | v | b | t | n
+Chữ nào còn thiếu: bông ...oa 🌸 | h | l | t | x
+Tiếng nào có dấu sắc? | bé | bà | bò | bẻ
+Tiếng nào có dấu huyền? | nhà | lá | cỏ | chị
+Từ nào chỉ con vật? | con cò | cái bàn | quả lê | cây tre
+Từ nào chỉ màu sắc? | tím | chạy | bàn | ngọt
+Gần mực thì đen, gần đèn thì ... | sáng | tối | nóng | đẹp
+Lá lành đùm lá ... | rách | xanh | non | to
+
+[Đố vui người lớn]
+Nhiệt độ sôi của nước ở mực nước biển là bao nhiêu độ C? | 100 | 90 | 120 | 80
+Xương nào dài nhất trong cơ thể người? | Xương đùi | Xương chày | Xương cánh tay | Xương sống
+Ai viết bản Tuyên ngôn Độc lập năm 1945 của Việt Nam? | Hồ Chí Minh | Võ Nguyên Giáp | Trường Chinh | Phạm Văn Đồng
+Hang động tự nhiên lớn nhất thế giới ở Việt Nam là? | Sơn Đoòng | Phong Nha | Thiên Đường | Hương Tích
+Món nào KHÔNG có nước dùng? | Cơm tấm | Phở | Bún bò | Hủ tiếu nước
+Đàn bầu có mấy dây? | 1 | 2 | 4 | 6
+Nước nào có nhiều dân nhất thế giới hiện nay? | Ấn Độ | Trung Quốc | Mỹ | Indonesia
+Hành tinh nào có vành đai nổi bật nhất? | Sao Thổ | Sao Hỏa | Sao Kim | Trái Đất
+Đà điểu là loài chim nổi tiếng vì điều gì? | Chạy rất nhanh | Bay rất cao | Hót rất hay | Bơi rất giỏi
+Trong cờ vua, quân nào đi hình chữ L? | Mã | Tượng | Xe | Hậu
+Ai là tác giả "Dế Mèn phiêu lưu ký"? | Tô Hoài | Nam Cao | Nguyễn Nhật Ánh | Kim Lân
+Thành phố nào nổi tiếng với bánh đa cua? | Hải Phòng | Huế | Cần Thơ | Đà Lạt
+
+[Tiếng Anh]
+🐬 | dolphin | cá heo
+🐙 | octopus | bạch tuộc
+🦀 | crab | con cua
+🐨 | koala | gấu túi
+🍊 | orange | quả cam
+🍒 | cherry | quả anh đào
+🍩 | donut | bánh vòng
+🚁 | helicopter | trực thăng
+🎸 | guitar | đàn ghi ta
+🧸 | teddy bear | gấu bông
+
+[Đuổi hình]
+🐟💎 | cá ngọc | Con cá quý như đá quý
+☀️🌸 | hoa mặt trời | Tên khác của hoa hướng dương
+🐝🏠 | tổ ong | Nơi ong làm mật
+🌙🍰 | bánh trăng | Bánh tròn như mặt trăng
+
+[Xâu chuỗi]
+bút chì | ✏️ Dùng để viết, vẽ và tẩy được
+cái ô | ☂️ Che mưa, che nắng
+đồng hồ | ⏰ Cho em biết mấy giờ
+con bướm | 🦋 Bay quanh bông hoa
+quả dứa | 🍍 Vỏ có nhiều mắt
+
+# ----------------------------------------------------------- Theo mùa
+[Đố vui, 15/01-28/02]
+Ngày Tết trẻ em thường được người lớn tặng gì? | Lì xì | Cặp sách | Lồng đèn | Áo mưa
+Hoa nào thường nở vào Tết ở miền Bắc? | Hoa đào | Hoa sen | Hoa phượng | Hoa cúc họa mi
+Hoa nào màu vàng nở vào Tết ở miền Nam? | Hoa mai | Hoa sen | Hoa hồng | Hoa phượng
+Bánh chưng có hình gì? | Hình vuông | Hình tròn | Tam giác | Ngôi sao
+Ông Táo cưỡi con gì về trời? | Cá chép | Con ngựa | Con trâu | Con gà
+Đêm cuối cùng của năm cũ gọi là gì? | Giao thừa | Rằm | Trung thu | Đông chí
+Lời chúc nào dành cho ngày Tết? | Chúc mừng năm mới | Chúc ngủ ngon | Chúc mừng sinh nhật | Tạm biệt
+Có tất cả bao nhiêu con giáp? | 12 | 10 | 7 | 5
+[Đố vui người lớn, 15/01-28/02]
+Tết ông Công ông Táo là ngày nào âm lịch? | 23 tháng Chạp | 30 tháng Chạp | 15 tháng Giêng | Mùng 5 Tết
+Món nào hay có trong mâm cỗ Tết miền Nam? | Thịt kho trứng | Bún chả | Mì Quảng | Cao lầu
+Con giáp nào đứng đầu 12 con giáp? | Tý | Sửu | Thìn | Hợi
+Rằm tháng Giêng còn gọi là Tết gì? | Tết Nguyên Tiêu | Tết Đoan Ngọ | Tết Hàn Thực | Tết Trung Thu
+[Đuổi hình, 15/01-28/02]
+🌸🍑 | hoa đào | Nở vào Tết ở miền Bắc
+
+[Đố vui, 01/03-10/03]
+Ngày 8 tháng 3 là ngày của ai? | Các bà, các mẹ, các cô | Các chú bộ đội | Các bác sĩ | Các em bé
+Ngày 8 tháng 3 em nên làm gì? | Tặng hoa cho mẹ | Trốn đi chơi | Ngủ cả ngày | Làm mẹ buồn
+
+[Đố vui, 25/05-15/08]
+Mùa hè hoa gì nở đỏ rực sân trường? | Hoa phượng | Hoa đào | Hoa mai | Hoa sữa
+Con gì kêu râm ran suốt mùa hè? | Con ve | Con mèo | Con ốc | Con cá
+Đi tắm biển em cần mang gì? | Phao bơi | Áo len | Khăn quàng | Lò sưởi
+Ngày Quốc tế Thiếu nhi là ngày nào? | 1 tháng 6 | 1 tháng 1 | 8 tháng 3 | 20 tháng 11
+Trời nắng to em nên đội gì? | Mũ | Chăn | Găng tay | Cặp sách
+
+[Đố vui, 25/08-10/09]
+Ngày khai giảng năm học mới là ngày nào? | 5 tháng 9 | 1 tháng 6 | 2 tháng 9 | 20 tháng 11
+Ngày Quốc khánh Việt Nam là ngày nào? | 2 tháng 9 | 30 tháng 4 | 1 tháng 5 | 5 tháng 9
+Đi học em cần mang gì? | Sách vở | Gối ôm | Nồi cơm | Tivi
+
+[Đố vui, 01/09-10/10]
+Tết Trung Thu vào ngày nào âm lịch? | Rằm tháng 8 | Mùng 1 tháng Giêng | Rằm tháng 7 | Mùng 5 tháng 5
+Ai sống trên cung trăng cùng chú Cuội? | Chị Hằng | Cô Tấm | Bạch Tuyết | Lọ Lem
+Đèn Trung Thu truyền thống có hình gì? | Ngôi sao | Cái bàn | Quyển sách | Đôi giày
+Con gì nhảy múa theo tiếng trống đêm Trung Thu? | Con lân | Con gà | Con rùa | Con cá
+Đêm Trung Thu mặt trăng thế nào? | Tròn và sáng | Hình lưỡi liềm | Màu xanh | Không có trăng
+[Đuổi hình, 01/09-10/10]
+⭐💡 | đèn ông sao | Rước vào đêm Trung thu
+
+[Đố vui, 10/11-22/11]
+Ngày 20 tháng 11 là ngày gì? | Ngày Nhà giáo | Ngày Thiếu nhi | Ngày Tết | Ngày Quốc khánh
+Ai dạy em đọc và viết ở trường? | Cô giáo | Phi công | Bác tài xế | Chú thợ điện
+
+[Đố vui, 01/12-31/12]
+Ông già Noel mặc áo màu gì? | Màu đỏ | Màu xanh dương | Màu tím | Màu đen
+Giáng sinh là ngày nào? | 25 tháng 12 | 1 tháng 1 | 1 tháng 6 | 20 tháng 11
+Trên đỉnh cây thông Noel thường gắn gì? | Ngôi sao | Quả bóng đá | Đôi giày | Cái mũ
+Ông già Noel thường bỏ quà vào đâu? | Chiếc tất | Cái cốc | Quyển vở | Tủ lạnh
+Người tuyết làm bằng gì? | Tuyết | Cát | Kẹo | Bông
+[Đố vui người lớn, 01/12-31/12]
+Chú tuần lộc mũi đỏ của ông già Noel tên gì? | Rudolph | Olaf | Bambi | Sven
+Cây Noel truyền thống là cây gì? | Cây thông | Cây sồi | Cây phong | Cây liễu
+[Tiếng Anh, 01/12-31/12]
+🎅 | Santa Claus | ông già Noel
+⛄ | snowman | người tuyết
+🦌 | reindeer | tuần lộc
+🎄 | Christmas tree | cây thông Noel
