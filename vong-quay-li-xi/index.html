@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Vòng quay lì xì Tết</title>
 <meta name="claude:search" content="Vòng quay may mắn cho nhiều dịp: Tết, sinh nhật, Trung thu, Giáng sinh, sự kiện hoặc dịp tự tạo. Bấm nút hoặc vuốt bánh xe để quay. Mỗi dịp có giao diện, kho quà tự trừ số lượng, tỉ lệ trúng và lịch sử riêng, sao chép sang máy khác được. Lucky wheel, prize spinner, lì xì.">
+<meta name="ban" content="7"><!-- tăng số này mỗi lần sửa: app tivi dựa vào đây để lấy bản mới -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#7d0a12">
 <style>
@@ -23,6 +24,7 @@ button{cursor:pointer;touch-action:manipulation}
 .kb :focus{outline:4px solid #fff;outline-offset:3px}
 .kb .body :focus,.kb .x:focus{outline-color:#1668e0}
 .kb #go:focus{outline:none;box-shadow:0 0 0 calc(var(--w)*.012) #ffe08a,0 0 0 calc(var(--w)*.03) #fff,0 calc(var(--w)*.045) calc(var(--w)*.04) #0008}
+.tv .notv{display:none}
 .tv #side{width:min(560px,100%)}.tv #side label,.tv #hint,.tv #recent h2{font-size:24px}.tv #recent li{font-size:22px}.tv #who{font-size:28px;min-height:68px;border-radius:34px}.tv header p{font-size:28px}
 .tv #tools button{width:64px;height:64px;padding:15px}.tv #card{zoom:1.5}.tv dialog{width:min(1240px,90%)}.tv .body,.tv .head{zoom:1.4}
 .tv #rays{animation:none;transform:scale(3.6)}
@@ -148,6 +150,7 @@ dialog::backdrop{background:#120308c4}
 .pc{display:flex;align-items:center;font-size:15px;white-space:nowrap}.item .pc input{margin:0 6px;width:78px;padding:2px 6px;text-align:center}
 .file{display:inline-flex;align-items:center;cursor:pointer}#musF{position:absolute;width:1px;height:1px;opacity:0}#musF:focus-visible{outline:none}.acts:has(#musF:focus-visible) .file{outline:3px solid var(--c2);outline-offset:2px}
 .opts input[type=range]{border:0;background:none;padding:0;accent-color:var(--c2)}
+#room{display:flex;align-items:center;margin:10px 0}#room p{margin:0}#qr{flex:none;padding:10px;background:#fff;border-radius:12px;margin-right:18px}#qr img,#qr canvas{display:block}#qr:empty{display:none}#code{display:block;font-size:44px;line-height:1.2;letter-spacing:.12em;color:var(--c2)}#toCode{text-transform:uppercase}
 .sec{margin:14px 0 6px;font-size:19px;line-height:1.3;color:var(--c2)}
 .sec:first-child{margin-top:0}
 .occ{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;padding:6px 0;border-top:1px solid #dfb86f}
@@ -223,7 +226,7 @@ body[data-theme=sukien]{--b0:#2f86e8;--b1:#1c63c6;--red:#164da3;--deep:#0a2a63;-
  <h3 class="sec">Nhạc nền</h3>
  <div class="opts"><label for="mus">Bài nhạc<select id="mus"></select></label>
  <label for="vol">Âm lượng nhạc<input id="vol" type="range" min="0" max="100" step="5"></label></div>
- <div class="acts"><label class="gold file" for="musF">Chọn file nhạc trên máy</label><input id="musF" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg"><span id="musMsg" role="status"></span></div>
+ <div class="acts notv"><label class="gold file" for="musF">Chọn file nhạc trên máy</label><input id="musF" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg"><span id="musMsg" role="status"></span></div>
  <h3 class="sec">Kho quà</h3><p id="stock"></p>
  <div class="opts"><label for="per">Số ô mỗi lần<select id="per"><option value="r">Ngẫu nhiên 15 đến 20</option><option value="8">8 ô</option><option value="12">12 ô</option><option value="15">15 ô</option><option value="18">18 ô</option><option value="20">20 ô</option></select></label>
  <label for="mix">Đổi quà trên vòng<select id="mix"><option value="spin">Sau mỗi lượt quay</option><option value="hand">Chỉ khi bấm nút đổi quà</option></select></label>
@@ -236,11 +239,22 @@ body[data-theme=sukien]{--b0:#2f86e8;--b1:#1c63c6;--red:#164da3;--deep:#0a2a63;-
  <p>Mỗi dịp có tên, giao diện, kho quà, tỉ lệ và lịch sử riêng.</p>
  <div id="occs"></div>
  <div class="acts"><button class="gold" id="newOcc" type="button">Tạo dịp mới</button></div>
- <h3 class="sec">Mang sang máy khác</h3>
- <p>Sao chép dịp đang mở rồi gửi sang máy kia. Kho quà và tỉ lệ đi theo, lịch sử thì không.</p>
+ <div id="link">
+ <h3 class="sec">Nhận từ máy khác</h3>
+ <p>Mở mã ở máy này, rồi lấy điện thoại quét để gửi quà và lịch sử sang.</p>
+ <div class="acts"><button class="gold" id="recv" type="button">Hiện mã để nhận</button></div>
+ <div id="room" hidden><div id="qr"></div><div><p>Mã của máy này</p><strong id="code"></strong><p id="recvMsg" role="status"></p></div></div>
+ <h3 class="sec">Gửi sang máy khác</h3>
+ <div class="opts"><label for="which">Dịp cần gửi<select id="which"></select></label><label for="toCode">Mã hiện trên máy nhận<input id="toCode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="4 ký tự"></label></div>
+ <div class="acts"><button class="gold" id="send" type="button">Gửi quà và lịch sử</button><span id="sendMsg" role="status"></span></div>
+ </div>
+ <div class="notv">
+ <h3 class="sec">Gửi bằng tin nhắn</h3>
+ <p>Sao chép dịp đang mở rồi gửi cho người khác. Kho quà và tỉ lệ đi theo, lịch sử thì không.</p>
  <div class="acts"><button class="gold" id="share" type="button">Sao chép dịp này</button></div>
- <label for="codeIn">Nhận dịp từ máy khác</label><textarea id="codeIn" placeholder="Dán nội dung đã sao chép vào đây"></textarea>
+ <label for="codeIn">Nhận dịp đã sao chép</label><textarea id="codeIn" placeholder="Dán nội dung đã sao chép vào đây"></textarea>
  <div class="acts"><button class="gold" id="take" type="button">Thêm dịp này</button><span id="takeMsg" role="status"></span></div>
+ </div>
 </div></dialog>
 
 <dialog id="dHist" aria-labelledby="hT"><div class="head"><h2 id="hT">Lịch sử trúng quà</h2><button class="x" type="button" aria-label="Đóng">×</button></div><div class="body">
@@ -851,6 +865,7 @@ $('musF').onchange=async()=>{
 /* Chọn dịp */
 function open(o){S=o;DB.cur=o.id;save();dress();$('who').value=S.draft||'';recent();say('Bấm nút hoặc vuốt bánh xe để quay');layout();music()}
 function listOcc(){
+ $('which').replaceChildren(...DB.occ.map(o=>el('option',{value:o.id,textContent:o.name})));$('which').value=S.id;
  $('occs').replaceChildren(...DB.occ.map(o=>{
   const d=(LOOK[o.theme]||LOOK.sukien).dot,i=el('i');i.style.background=`repeating-conic-gradient(${d[0]} 0 45deg,${d[1]} 0 90deg)`;
   const pick=el('button',{type:'button',className:'pick',onclick:()=>{open(o);$('dOcc').close()}},i,el('span',{},el('b',{textContent:o.name||'Chưa đặt tên'}),el('small',{textContent:`${o.items.length} phần quà, ${o.hist.length} lượt đã quay`})));
@@ -887,10 +902,51 @@ async function encode(o){
  const u=new TextEncoder().encode(JSON.stringify([o.name,o.title,o.sub,o.theme,o.tpl,o.per,o.mix,o.pM,o.items.map(i=>[i.name,i.short||'',i.inf?-1:i.qty,i.color,nn(i.pct,null)]),o.music==='file'?'theme':o.music||'theme',nn(o.vol,40)]));
  try{return'z'+b64(await pipe(u,CompressionStream,'deflate-raw'))}catch(e){return'j'+b64(u)}
 }
+const str=(x,n)=>String(nn(x,'')).slice(0,n),num=(x,a,b)=>Math.max(a,Math.min(b,+x||0)),okId=x=>/^[\w-]{1,40}$/.test(x)?x:uid();
+function clean(o){ // dịp nhận qua mạng: chỉ giữ đúng các trường cần, đúng kiểu
+ if(!ok(o))throw 0;
+ return{tpl:TPL[o.tpl]?o.tpl:'sukien',theme:LOOK[o.theme]?o.theme:'sukien',name:str(o.name,30),title:str(o.title,60),sub:str(o.sub,60),per:['r','8','12','15','18','20'].includes(o.per)?o.per:'12',mix:o.mix==='hand'?'hand':'spin',pM:num(o.pM,0,100),music:SONGS[o.music]||o.music==='off'?o.music:'theme',vol:num(nn(o.vol,40),0,100),n:num(o.n,0,1e6),draft:'',wheel:[],
+  items:o.items.slice(0,MAX).map((i,k)=>({id:okId(i.id),name:str(i.name,40),...(i.short&&{short:str(i.short,20)}),qty:Math.floor(num(i.qty,0,9999)),inf:!!i.inf,color:/^#[0-9a-f]{6}$/i.test(i.color)?i.color:COLORS[k%8],...(i.off&&{off:true}),...(i.pct!=null&&{pct:num(i.pct,0,100)})})),
+  hist:o.hist.slice(0,1000).map(h=>({id:okId(h.id),t:num(h.t,0,9e15),name:str(h.name,40),prize:str(h.prize,40),item:okId(h.item),given:!!h.given}))};
+}
+/* Gửi thẳng từ máy này sang máy kia (WebRTC), dùng phần nối chung của các game vận động */
+const SITE='https://game-for-home.github.io/game-van-dong/';
+if(window.claude)$('link').hidden=true; // khung xem của Claude chặn kết nối này
+let lib;
+const netLib=()=>lib||(lib=new Promise((yes,no)=>{const e=document.createElement('script');e.src=SITE+'chung/ketnoi.js';e.onload=()=>window.KetNoi?yes(window.KetNoi):no();e.onerror=()=>{lib=null;no()};document.head.append(e)}));
+let host=null,sender=null;
+function closeNet(){if(host){host.close();host=null}if(sender){sender.stop();sender=null}$('room').hidden=true;$('send').disabled=false}
+$('dOcc').addEventListener('close',closeNet);
+$('recv').onclick=async()=>{
+ if(host)return;const msg=t=>{$('recvMsg').textContent=t};$('room').hidden=false;$('code').textContent='';$('qr').innerHTML='';msg('Đang tạo mã...');
+ let K;try{K=await netLib()}catch(e){return msg('Chưa có mạng, hãy kiểm tra Wi-Fi rồi thử lại')}
+ if(!$('dOcc').open||host)return;const h=host=K.host({app:'vongquay',max:4}),parts={};
+ h.on('ready',r=>{if(h!==host)return;h.url=SITE+'vong-quay-li-xi/#nhan-'+r.room;$('code').textContent=r.room;h.qr($('qr'),tv?200:170);msg('Quét mã, hoặc gõ mã này vào máy gửi');for(const t of[60,900])setTimeout(()=>$('room').scrollIntoView({block:'center'}),t)});
+ h.on('status',s=>{if(h!==host)return;if(s==='offline')msg('Mất mạng, đang nối lại...');if(s==='unsupported'||s==='nolib')msg('Máy này không nối trực tiếp được')});
+ h.on('msg',(p,d)=>{
+  if(h!==host||!d||!(d.of>0&&d.of<=400)||!(d.i>=0&&d.i<d.of))return;
+  const k=p.slot+':'+d.id,b=parts[k]=parts[k]||[];b[d.i]=str(d.s,4000);if(b.done||b.filter(x=>x!=null).length<d.of)return;b.done=true;
+  try{const o=clean(JSON.parse(b.join('')));if(DB.occ.some(x=>x.name===o.name))o.name=(o.name+' (mới nhận)').slice(0,30);add(o);open(o);listOcc();h.send(p.slot,{got:d.id});msg('Đã nhận: '+o.name+', '+o.items.length+' phần quà, '+o.hist.length+' lượt đã quay')}
+  catch(e){h.send(p.slot,{bad:d.id});msg('Dữ liệu nhận được bị lỗi, hãy gửi lại')}
+ });
+};
+$('send').onclick=async()=>{
+ const msg=t=>{$('sendMsg').textContent=t},code=$('toCode').value.toUpperCase().replace(/[^A-Z0-9]/g,''),o=DB.occ.find(x=>x.id===$('which').value)||S;
+ if(code.length!==4)return msg('Mã có đúng 4 ký tự, xem trên máy nhận');
+ if(sender)sender.stop();sender=null;$('send').disabled=true;msg('Đang nối...');
+ let K;try{K=await netLib()}catch(e){$('send').disabled=false;return msg('Chưa có mạng, hãy thử lại')}
+ const{src,mid,mname,draft,wheel,...rest}=o,txt=JSON.stringify(rest),id=uid(),of=Math.ceil(txt.length/3000),l=sender=K.join({app:'vongquay',room:code});
+ const end=t=>{if(sender!==l)return;sender=null;$('send').disabled=false;msg(t);setTimeout(()=>l.stop(),400)};
+ let linked=false;setTimeout(()=>{if(!linked)end('Chưa nối được. Kiểm tra lại mã, để máy nhận mở sẵn mã rồi bấm gửi lại')},15000);
+ l.on('open',()=>{if(sender!==l)return;linked=true;msg('Đang gửi...');for(let i=0;i<of;i++)l.send({id,i,of,s:txt.slice(i*3000,i*3000+3000)})});
+ l.on('msg',d=>{if(d&&d.got===id)end('Máy kia đã nhận "'+o.name+'". Từ giờ chỉ quay trên máy đó để kho trừ đúng.');if(d&&d.bad===id)end('Máy kia đọc không được, hãy thử lại')});
+ l.on('status',s=>{if(s==='retry')msg('Chưa nối được, đang thử lại. Kiểm tra mã và để máy nhận mở sẵn mã');const t={noroom:'Không thấy mã này. Kiểm tra lại mã và để máy nhận mở sẵn mã',blocked:'Wi-Fi đang chặn hai máy nối nhau, hãy cho cả hai vào cùng một mạng',full:'Máy nhận đang bận, thử lại sau',unsupported:'Máy này không nối trực tiếp được',nolib:'Chưa có mạng, hãy thử lại'}[s];if(t)end(t)});
+ l.start();
+};
 async function decode(t){
  t=(t.match(/(?:#dip-|^\s*)([zj][\w-]{20,})\s*$/)||[])[1];if(!t)throw 0;
  let u=un64(t.slice(1));if(t[0]==='z')u=window.DecompressionStream?await pipe(u,DecompressionStream,'deflate-raw'):inflate(u);
- const[name,title,sub,theme,tpl,per,mix,pM,list,mu,vol]=JSON.parse(new TextDecoder().decode(u)),str=(x,n)=>String(nn(x,'')).slice(0,n),num=(x,a,b)=>Math.max(a,Math.min(b,+x||0));
+ const[name,title,sub,theme,tpl,per,mix,pM,list,mu,vol]=JSON.parse(new TextDecoder().decode(u));
  return{tpl:TPL[tpl]?tpl:'sukien',theme:LOOK[theme]?theme:'sukien',name:str(name,30),title:str(title,60),sub:str(sub,60),per:['r','8','12','15','18','20'].includes(per)?per:'12',mix:mix==='hand'?'hand':'spin',pM:num(pM,0,100),music:SONGS[mu]||mu==='off'?mu:'theme',vol:num(nn(vol,40),0,100),hist:[],n:0,draft:'',wheel:[],
   items:list.slice(0,MAX).map(([n,s,q,c,p],i)=>({id:uid()+i,name:str(n,40),...(s&&{short:str(s,20)}),qty:q<0?1:Math.floor(num(q,0,9999)),inf:q<0,color:/^#[0-9a-f]{6}$/i.test(c)?c:COLORS[i%8],...(p!=null&&{pct:num(p,0,100)})}))};
 }
@@ -901,12 +957,14 @@ $('share').onclick=async()=>{
 };
 $('take').onclick=async()=>{try{const o=add(await decode($('codeIn').value));open(o);listOcc();$('codeIn').value='';$('takeMsg').textContent='Đã thêm dịp '+o.name}catch(e){$('takeMsg').textContent='Nội dung chưa đúng, hãy sao chép lại trọn vẹn'}};
 async function fromLink(){
+ const to=/^#nhan-([a-z0-9]{4})$/i.exec(location.hash);
+ if(to){if(mode==='idle'){$('bOcc').onclick();$('toCode').value=to[1].toUpperCase();$('sendMsg').textContent='Chọn dịp rồi bấm nút gửi';$('send').scrollIntoView({block:'center'});$('send').focus()}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return}
  if(!/^#dip-/.test(location.hash))return;const h=location.hash;
  try{const old=DB.occ.find(o=>o.src===h);if(mode==='idle')open(old||add({...await decode(h),src:h}))}catch(e){say('Link này bị thiếu, hãy sao chép lại')}
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 }
 addEventListener('hashchange',fromLink);
-$('bOcc').onclick=()=>{if(mode==='idle'){$('takeMsg').textContent='';listOcc();$('dOcc').showModal();const p=document.querySelector('.on .pick');if(p)p.focus()}};
+$('bOcc').onclick=()=>{if(mode==='idle'){$('takeMsg').textContent=$('sendMsg').textContent='';listOcc();$('dOcc').showModal();const p=document.querySelector('.on .pick');if(p)p.focus()}};
 $('bSet').onclick=()=>{if(mode==='idle'){listItems();fillMusic();$('musMsg').textContent='';$('dSet').showModal()}};
 $('bHist').onclick=()=>{if(mode==='idle'){listHist();$('dHist').showModal()}};
 for(const d of[$('dSet'),$('dHist'),$('dOcc')]){d.querySelector('.x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()})}
@@ -930,9 +988,11 @@ function move(dx,dy){
  if(bestE){bestE.focus();bestE.scrollIntoView({block:'nearest'})}
 }
 function back(){const d=document.querySelector('dialog[open]');if(d){d.close();return true}if(!$('win').hidden){closeWin();return true}return false}
+let leaving=0;
+function leave(){if(mode!=='idle')return;if(Date.now()-leaving<3000){window.close();return}leaving=Date.now();say('Bấm Back lần nữa để thoát')}
 addEventListener('keydown',e=>{
  const k=e.keyCode,d={37:[-1,0],38:[0,-1],39:[1,0],40:[0,1]}[k],a=document.activeElement,type=a&&(a.tagName==='INPUT'?a.type:a.tagName);
- if(k===461){if(back())e.preventDefault();return} // nút Back của remote LG
+ if(k===461){if(back())e.preventDefault();else if(window.APP){e.preventDefault();leave()}return} // nút Back của remote LG
  if(!d||e.altKey||e.ctrlKey||e.metaKey)return;
  if(type==='TEXTAREA'||type==='SELECT'&&!tv&&d[1]||/^(text|range|number)$/.test(type)&&d[0])return;
  e.preventDefault();move(...d);
@@ -967,6 +1027,7 @@ function start(d){
  const sizer=new ResizeObserver(again);sizer.observe(wheel);addEventListener('resize',again);
  if(document.fonts)document.fonts.load('700 40px "Baloo 2"','Lì xì đ ư').then(again,()=>{});
  requestAnimationFrame(frame);fromLink();if(tv&&!go.disabled){document.body.classList.add('kb');go.focus()}
+ if(window.APP)try{if(localStorage.getItem('vong-quay-app-dang-mo')===document.querySelector('meta[name=ban]').content)localStorage.removeItem('vong-quay-app-dang-mo')}catch(e){} // báo cho vỏ app: bản này mở được
 }
 const hot=(window.claude||{}).hot||{};if(hot.snapshot)hot.snapshot(()=>DB);
 hot.ready?hot.ready(start):start(hot.data);
