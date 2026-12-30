@@ -15,11 +15,13 @@
       if (o.che === 'vung') vung(s, t, f, k);
       else if (o.che === 'chat') dung1(s, t, 7.5 * k, 190, 'chat');
       else if (o.che === 'hat') dung1(s, t, 5.5 * k, 600, 'hat');
+      else if (o.che === 'tha') dung1(s, t, 9 * k, 700, 'tha');
+      else if (o.che === 'go') go(s, t, k);
       else if (o.che === 'khuay') khuay(s, dt, k);
       else if (o.che === 'lac') { nang += (f - nang) * Math.min(1, dt * 7); }
       if (t - guiT > 70) {
         guiT = t;
-        if (o.che === 'vung') trangthai({ h: +(dangLen ? nghiengLuc : nghieng).toFixed(2) });
+        if (o.che === 'vung' || o.che === 'tha') trangthai({ h: +(dangLen ? nghiengLuc : nghieng).toFixed(2) });
         else if (o.che === 'khuay') trangthai({ q: +tocdo.toFixed(2) });
         else if (o.che === 'lac') trangthai({ l: +kep((nang / k - 1.6) / 6, 0, 1.2).toFixed(2) });
       }
@@ -29,6 +31,11 @@
       var nguong = 11 * k; if (f < nguong * .45) san = true;
       if (dangLen) { dinh = Math.max(dinh, f); if (f < dinh * .8 || t - bat > 90) { dangLen = false; nghi = t + 380; san = false; gui({ k: 'vung', luc: +kep((dinh / k - 9) / 24, .1, 1).toFixed(2), h: +nghiengLuc.toFixed(2) }); } return; }
       if (t > nghi && san && f > nguong) { dangLen = true; bat = t; dinh = f; nghiengLuc = nghieng; }
+    }
+    // Gõ trứng: đo đỉnh lực trong 70 ms để biết gõ nhẹ hay gõ mạnh
+    function go(s, t, k) {
+      var f = Math.abs(s.vert); if (dangLen) { dinh = Math.max(dinh, f); if (t - bat > 70) { dangLen = false; nghi = t + 260; san = false; gui({ k: 'go', luc: +kep((dinh / k - 3.5) / 22, .05, 1).toFixed(2) }); } return; }
+      if (f < 2.2 * k) san = true; if (t > nghi && san && f > 4.2 * k) { dangLen = true; bat = t; dinh = f; }
     }
     // Chặt và hất: bắt lực hướng lên (hãm cuối nhát chặt, hoặc cú hất)
     function dung1(s, t, nguong, cach, ten) { if (s.vert < nguong * .35) san = true; if (t > nghi && san && s.vert > nguong) { san = false; nghi = t + cach; gui({ k: ten, luc: +kep(s.vert / 25, .1, 1).toFixed(2) }); } }

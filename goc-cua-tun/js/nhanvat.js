@@ -66,7 +66,8 @@
       ell(g, 0, -136, 54, 48, 0, lin(g, 0, -184, 0, -90, ['#ffffff', P.da2]), v, 4);
       if (sau) return;
       mat(g, o, v); ell(g, (o.nhin || 0) * 4, -122, 4.5, 3.2, 0, '#ff8fb0');
-      box(g, -46, -172, 92, 13, 6, P.no, v, 3);
+      if (o.mu === 'bep') { [[-16, -196, 14], [16, -196, 14], [0, -204, 17]].forEach(q => circ(g, q[0], q[1], q[2], '#fff', '#c9b3cf', 3.5)); box(g, -24, -194, 48, 21, 6, '#fff', '#c9b3cf', 3.5); g.fillStyle = '#fff'; g.fillRect(-20, -200, 40, 9); }
+      else box(g, -46, -172, 92, 13, 6, P.no, v, 3);
       return;
     }
     // Tũn: hai bím tóc, nơ vàng
@@ -91,7 +92,7 @@
   }
   /* o: ai, sau (nhìn từ sau lưng), run (pha chạy) hoặc null, vung (góc tay vợt), tay (góc tay kia), mat, vot, lua, mu */
   TV.nguoi = function (g, x, y, s, o) {
-    const P = DO[o.ai || 'tun'], v = P.vien, chay = o.run !== undefined && o.run !== null, p = o.run || 0;
+    const P0 = DO[o.ai || 'tun'], P = o.mauAo ? Object.assign({}, P0, { ao: o.mauAo[0], ao2: o.mauAo[1], no: o.mauAo[2] }) : P0, v = P.vien, chay = o.run !== undefined && o.run !== null, p = o.run || 0;
     const ben = o.ben || 1, nhun = chay ? Math.abs(Math.sin(p)) * 7 : Math.sin(TV.t * 2.6 + (o.lech || 0)) * 1.6;
     g.save(); g.translate(x, y); g.scale(s, s);
     g.globalAlpha *= .2; ell(g, 0, 2, 44, 11, 0, '#1d0f35'); g.globalAlpha /= .2;

@@ -7,6 +7,8 @@
     const t = TV.t, song = Math.sin(t * 5); let dx = 0, dy = 0, r = 0;
     if (kieu === 'vung' || kieu === 'manh') { const p = (t * (kieu === 'manh' ? 1.1 : .8)) % 1, k = p < .35 ? TV.smooth(p / .35) : p < .6 ? 1 - TV.smooth((p - .35) / .25) * 2 : -1 + TV.smooth((p - .6) / .4); r = k * .85; dx = k * 46; dy = -Math.cos(k * 1.4) * 14 + 10; }
     else if (kieu === 'nghieng') r = Math.sin(t * 2.6) * .55;
+    else if (kieu === 'tha') { const p = (t * .55) % 1; r = p < .7 ? Math.sin(p / .7 * 6.28) * .5 : 0; dy = p > .75 ? Math.sin((p - .75) / .25 * 3.14) * 34 : 0; }
+    else if (kieu === 'go') { dy = -Math.abs(Math.sin(t * 3.4)) * 24 + 12; r = -.2; }
     else if (kieu === 'chat') { dy = -Math.abs(Math.sin(t * 4.8)) * 52 + 28; r = -.25; }
     else if (kieu === 'khuay') { dx = Math.cos(t * 6) * 34; dy = Math.sin(t * 6) * 26; }
     else if (kieu === 'hat') { const p = (t * .9) % 1; dy = p < .25 ? -TV.out(p / .25) * 58 + 20 : 20 - 58 * (1 - TV.smooth((p - .25) / .5)); r = -.12; }
@@ -16,7 +18,7 @@
     if (kieu === 'manh') TV.star(g, 58, -58, 26, '#ffd02e', '#c77700', 6, song * .2);
     g.strokeStyle = '#ff8fb8'; g.lineWidth = 6; g.lineCap = 'round'; g.setLineDash([2, 13]); g.beginPath();
     if (kieu === 'khuay') g.ellipse(0, 0, 74, 66, 0, 0, 6.2832);
-    else if (kieu === 'chat' || kieu === 'hat') { g.moveTo(68, -52); g.lineTo(68, 52); }
+    else if (kieu === 'chat' || kieu === 'hat' || kieu === 'go') { g.moveTo(68, -52); g.lineTo(68, 52); }
     else if (kieu === 'lac') { g.moveTo(-60, 74); g.lineTo(60, 74); }
     else g.arc(0, 40, 118, -Math.PI * .72, -Math.PI * .28);
     g.stroke(); g.setLineDash([]);

@@ -14,7 +14,7 @@
   net.on('msg', (p, d) => { if (!d || !d.k) return; TV.am.mo(); if (d.k === 'lui') return lui(); d.slot = p.slot; TV.nhan(d); });
   net.on('state', (p, d) => {
     if (!d || tam || rot >= 0) return; const s = p.slot;
-    if (TV.ten === 'quanvot' && d.h !== undefined) TV.nhan({ k: 'huong', v: clamp(+d.h || 0, -1, 1), slot: s });
+    if (d.h !== undefined && (TV.ten === 'quanvot' || TV.ten === 'daubep')) TV.nhan({ k: 'huong', v: clamp(+d.h || 0, -1, 1), slot: s });
     if (d.q !== undefined) TV.nhan({ k: 'khuay', v: clamp(+d.q || 0, 0, 4), slot: s });
     if (d.l !== undefined) TV.nhan({ k: 'lac', v: clamp(+d.l || 0, 0, 1.2), slot: s });
   });
@@ -32,7 +32,7 @@
   function lui() {
     if (rot >= 0) { rot = -1; return; }
     if (tam) { tam = false; TV.keu('ok'); return; }
-    if (TV.ten === 'sanh') { TV.now.lui(); return; }
+    if (TV.ten === 'sanh') { TV.now.lui(); return; } if (TV.ten === 'daubep' && !TV.now.dangChoi()) { TV.di('sobep'); return; }
     if (TV.now.dangChoi()) { tam = true; nutT = 0; TV.keu('chon'); } else TV.di('sanh');
   }
   TV.chan = function (e) {
@@ -50,7 +50,7 @@
       else text(g, 'Tạm dừng', W / 2, 288, 74, { fill: '#ff4f8b' });
       TV.btn(g, 340, 408, 290, 74, 'Chơi tiếp', nutT === 0); TV.btn(g, 650, 408, 290, 74, 'Về góc chơi', nutT === 1);
     }
-    if (TV.ten !== 'sanh' && !tam && !TV.dangChuyen() && TV.am.ctx && !TV.am.san()) nhacTieng(g, 126, 226);
+    if (TV.ten !== 'sanh' && !tam && !TV.dangChuyen() && TV.am.ctx && !TV.am.san()) nhacTieng(g, TV.ten === 'quanvot' ? 126 : 98, 226);
   };
   function nhacTieng(g, y, x) { x = x || W / 2; box(g, x - 202, y - 20, 404, 40, 20, 'rgba(60,35,95,.85)'); text(g, 'Bấm OK trên remote để bật tiếng', x, y, 24, { fill: '#ffe14d' }); }
 
@@ -72,7 +72,7 @@
       if (e.nut !== undefined) cho = e.nut;
       if (e.k === 'trai') { cho = (cho + 2) % 3; TV.keu('chon'); } if (e.k === 'phai') { cho = (cho + 1) % 3; TV.keu('chon'); }
       if (e.k === 'xuong') { cho = 2; TV.keu('chon'); } if (e.k === 'len' && cho === 2) { cho = 0; TV.keu('chon'); }
-      if (e.k === 'ok') { TV.keu('ok'); if (cho === 0) bang = true; else if (cho === 1) TV.di('daubep'); else TV.am.nhac = !TV.am.nhac; }
+      if (e.k === 'ok') { TV.keu('ok'); if (cho === 0) bang = true; else if (cho === 1) TV.di('sobep'); else TV.am.nhac = !TV.am.nhac; }
     },
     vung(x, y) {
       if (bang) { const i = Math.floor((x - 86) / 280); return y > 280 && y < 520 && i >= 0 && i < 4 ? { k: 'ok', nut: i } : null; }
@@ -124,12 +124,12 @@
   const PHIM = { ArrowLeft: 'trai', ArrowRight: 'phai', ArrowUp: 'len', ArrowDown: 'xuong', Enter: 'ok', ' ': 'ok', a: 'trai', d: 'phai', w: 'len', s: 'xuong', f: 'ok' };
   // Đấu 2 người mà mới có một điện thoại: remote và tay cầm là người thứ hai
   const choPhu = () => TV.now.o && TV.now.o.muc === 'hai' && online(0) && !online(1) ? 1 : 0;
-  function nut(k, slot) { TV.am.mo(); if (k === 'trai' || k === 'phai') { TV.nhan({ k: k, slot: slot }); if (TV.ten === 'quanvot') TV.nhan({ k: 'huong', v: k === 'trai' ? -.8 : .8, slot: slot }); } else TV.nhan({ k: k, slot: slot }); }
+  function nut(k, slot) { TV.am.mo(); if (k === 'trai' || k === 'phai') { TV.nhan({ k: k, slot: slot }); if (TV.ten === 'quanvot') TV.nhan({ k: 'huong', v: k === 'trai' ? -.8 : .8, slot: slot }); if (TV.ten === 'daubep') TV.nhan({ k: 'lai', v: k === 'trai' ? -1 : 1, slot: slot }); } else TV.nhan({ k: k, slot: slot }); }
   addEventListener('keydown', e => {
     TV.am.mo(); if (e.keyCode === 461 || e.key === 'Escape' || e.key === 'Backspace' || e.key === 'GoBack') { e.preventDefault(); if (!e.repeat) lui(); return; }
     const c = e.key.length === 1 ? e.key.toLowerCase() : e.key, k = PHIM[c]; if (!k) return; e.preventDefault(); if (e.repeat) return; if (k === 'ok') toanMan(); nut(k, 'adwsf'.indexOf(c) >= 0 ? 1 : choPhu());
   });
-  addEventListener('keyup', e => { const c = e.key.length === 1 ? e.key.toLowerCase() : e.key, k = PHIM[c]; if ((k === 'trai' || k === 'phai') && TV.ten === 'quanvot') TV.nhan({ k: 'huong', v: 0, slot: 'ad'.indexOf(c) >= 0 ? 1 : choPhu() }); });
+  addEventListener('keyup', e => { const c = e.key.length === 1 ? e.key.toLowerCase() : e.key, k = PHIM[c]; if ((k === 'trai' || k === 'phai') && (TV.ten === 'quanvot' || TV.ten === 'daubep')) TV.nhan({ k: TV.ten === 'daubep' ? 'lai' : 'huong', v: 0, slot: 'ad'.indexOf(c) >= 0 ? 1 : choPhu() }); });
   document.getElementById('man').addEventListener('click', e => {
     TV.am.mo(); toanMan(); const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
     if (tam || rot >= 0) { if (y > 400 && y < 490) TV.nhan({ k: 'ok', nut: x < W / 2 ? 0 : 1 }); return; }
@@ -144,7 +144,7 @@
       const nay = { trai: on(14) || x < -.6, phai: on(15) || x > .6, len: on(12) || y < -.6, xuong: on(13) || y > .6, ok: on(0) || on(2) || on(5) || on(7), lui: on(1) || on(9) };
       const xoay = TV.ten === 'daubep' && TV.now.dangChoi() && TV.now.che().m === 'khuay';
       Object.keys(nay).forEach(k => { if (nay[k] && !c.b[k]) { if (k === 'lui') { TV.am.mo(); lui(); } else if (k === 'ok' || !xoay || on(12) || on(13) || on(14) || on(15)) nut(k, slot); } c.b[k] = nay[k]; });
-      if (TV.ten === 'quanvot') { const h = Math.abs(x) > .15 ? x : on(14) ? -.8 : on(15) ? .8 : 0; if (h !== c.h) { c.h = h; TV.nhan({ k: 'huong', v: h, slot: slot }); } }
+      if (TV.ten === 'quanvot' || TV.ten === 'daubep') { const h = Math.abs(x) > .15 ? x : on(14) ? -.8 : on(15) ? .8 : 0; if (h !== c.h) { c.h = h; TV.nhan({ k: TV.ten === 'daubep' ? 'lai' : 'huong', v: h, slot: slot }); } }
       if (xoay && Math.hypot(x, y) > .5) { const a = Math.atan2(y, x); if (c.a !== null) { let d = a - c.a; if (d > 3.1416) d -= 6.2832; if (d < -3.1416) d += 6.2832; c.v += (Math.abs(d) * 60 / 6.283 - c.v) * .12; if (c.v > .1) TV.nhan({ k: 'khuay', v: c.v, slot: slot }); } c.a = a; } else { c.a = null; c.v *= .9; }
     }
   }
