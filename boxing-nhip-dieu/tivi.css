@@ -1,0 +1,65 @@
+html, body { margin: 0; height: 100%; background: #0b1f26; overflow: hidden; }
+#san { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; margin: -540px 0 0 -960px; overflow: hidden; font: 700 34px/1.2 'Baloo 2', sans-serif; color: #fff; user-select: none; -webkit-user-select: none; }
+#san canvas { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+[hidden] { display: none !important; }
+.man { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+h1, h2, p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.nut { display: block; box-sizing: border-box; width: 100%; margin: 0 0 16px; padding: 12px 28px; border: 6px solid transparent; border-radius: 26px; background: #20505a; text-align: left; outline: none; }
+.nut.chon { background: #ffc83d; color: #10222b; border-color: #fff; }
+.nut small { font-size: 28px; opacity: .85; }
+
+#mo h1 { position: absolute; left: 0; right: 0; top: 66px; text-align: center; font-size: 96px; line-height: 1; text-shadow: 0 7px 0 #10222b; }
+#mo h1 span { color: #ffc83d; }
+#mo .nut { position: absolute; left: 560px; top: 950px; width: 800px; text-align: center; font-size: 46px; }
+
+#vao, #chon { position: absolute; top: 60px; box-sizing: border-box; padding: 26px 34px; border-radius: 36px; background: #10303a; }
+#vao { left: 60px; width: 500px; text-align: center; }
+#chon { right: 60px; width: 660px; }
+#vao h2, #chon h2 { font-size: 50px; margin-bottom: 14px; color: #ffc83d; line-height: 1.1; }
+#qr { width: 340px; height: 340px; margin: 0 auto; padding: 20px; border-radius: 24px; background: #fff; }
+#qr img, #qr canvas { position: static !important; width: 340px !important; height: 340px !important; }
+#ma { font-size: 40px; margin: 12px 0 4px; }
+#buoc { font-size: 29px; color: #cfe6e6; }
+#may { display: flex; justify-content: space-between; margin-top: 18px; }
+.gang { box-sizing: border-box; width: 208px; padding: 12px 8px; border-radius: 22px; border: 5px dashed #4b7680; color: #a9c6ca; }
+.gang b { display: block; font-size: 34px; } .gang i { display: block; font-style: normal; font-size: 26px; min-height: 32px; }
+.gang.co { border-style: solid; border-color: #fff; color: #fff; }
+.gang.T.co { background: #1b74cc; } .gang.P.co { background: #d23434; }
+
+.the { padding: 14px 26px 16px; }
+.the b { display: block; font-size: 38px; line-height: 1.12; }
+.the span { display: block; font-size: 29px; margin-top: 4px; }
+.the .kg { display: none; margin-top: 8px; font-size: 28px; }
+.the.chon .kg { display: block; }
+.the .kg u { text-decoration: none; display: inline-block; padding: 0 16px; margin: 0 6px; border-radius: 14px; background: #10222b; color: #fff; }
+.nut.nho { font-size: 34px; padding: 8px 28px; margin-bottom: 12px; }
+
+.o { position: absolute; top: 44px; width: 330px; padding: 18px 24px; box-sizing: border-box; border-radius: 28px; background: rgba(12, 38, 46, .88); }
+.o.trai { left: 44px; } .o.phai { right: 44px; text-align: right; }
+.o small { display: block; font-size: 29px; color: #bfdada; } .o b { display: block; font-size: 70px; line-height: 1; } .o em { font-style: normal; display: block; height: 38px; font-size: 32px; color: #ffc83d; }
+.o p { font-size: 33px; color: #ffc83d; }
+#combo { position: absolute; left: 745px; top: 36px; width: 430px; text-align: center; }
+#combo b { font-size: 92px; line-height: .9; text-shadow: 0 5px 0 #10222b; } #combo span { font-size: 36px; margin-left: 14px; text-shadow: 0 3px 0 #10222b; }
+#combo div { height: 26px; margin-top: 6px; border: 5px solid #10222b; border-radius: 20px; background: #10303a; overflow: hidden; }
+#combo i { display: block; height: 100%; width: 100%; background: #ffc83d; transform-origin: 0 0; transform: scaleX(0); transition: transform .15s; }
+.kq { position: absolute; top: 92px; width: 400px; margin-left: -200px; text-align: center; font-size: 68px; line-height: 1; opacity: 0; text-shadow: 0 0 10px #10222b, 0 5px 0 #10222b; }
+#kqT { left: 560px; } #kqP { left: 1360px; }
+.kq.ra { animation: ra .75s forwards; }
+.kq small { display: block; font-size: 34px; }
+@keyframes ra { 0% { opacity: 0; transform: scale(.5); } 15% { opacity: 1; transform: scale(1.18); } 30% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
+
+#loi { position: absolute; left: 1090px; top: 205px; max-width: 420px; padding: 14px 28px; border-radius: 30px; background: #fff; color: #10222b; font-size: 40px; line-height: 1.1; }
+#loi:after { content: ''; position: absolute; left: 6px; bottom: -22px; border: 16px solid transparent; border-top-color: #fff; border-left-color: #fff; }
+#bang { position: absolute; left: 610px; bottom: 34px; width: 700px; box-sizing: border-box; padding: 14px 24px; border-radius: 30px; background: rgba(12, 38, 46, .94); text-align: center; font-size: 36px; }
+#bang b { display: block; font-size: 58px; line-height: 1.1; color: #ffc83d; }
+
+.lop { background: rgba(8, 24, 30, .72); }
+.hop { position: absolute; box-sizing: border-box; padding: 34px 44px 28px; border-radius: 40px; background: #10303a; }
+#dung .hop { left: 560px; width: 800px; top: 230px; }
+#xong .hop { right: 80px; width: 760px; top: 70px; }
+.hop h2 { font-size: 56px; color: #ffc83d; line-height: 1.1; } .hop p { margin: 8px 0 24px; } .hop .nut { text-align: center; font-size: 42px; }
+#sao { height: 130px; margin: 10px 0; } #sao svg { width: 120px; height: 120px; margin-right: 14px; }
+#bangdiem { margin-bottom: 22px; } #bangdiem div { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 3px solid #1f4b56; font-size: 38px; } #bangdiem b { font-size: 42px; }
+#bao { position: absolute; left: 360px; right: 360px; bottom: 40px; padding: 16px 30px; border-radius: 28px; background: #ffc83d; color: #10222b; text-align: center; font-size: 38px; }

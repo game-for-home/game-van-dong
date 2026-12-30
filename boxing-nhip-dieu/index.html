@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boxing Nhịp Điệu Tại Gia</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="../chung/font.css">
+<link rel="stylesheet" href="tivi.css">
+</head>
+<body>
+<div id="san">
+  <canvas id="nen" width="1920" height="1080"></canvas>
+  <canvas id="c" width="1920" height="1080"></canvas>
+
+  <section id="mo" class="man">
+    <h1><span>BOXING</span> NHỊP ĐIỆU TẠI GIA</h1>
+    <button class="nut to" data-k="vao">Bấm OK để vào phòng tập</button>
+  </section>
+
+  <section id="sanh" class="man" hidden>
+    <div id="vao">
+      <h2>Đeo găng</h2>
+      <div id="qr"></div>
+      <p id="ma">Đang mở phòng…</p>
+      <p id="buoc">Quét mã bằng 1 hoặc 2 điện thoại rồi bấm Bật cảm biến</p>
+      <div id="may"><div class="gang T"><b>Tay trái</b><i></i></div><div class="gang P"><b>Tay phải</b><i></i></div></div>
+    </div>
+    <div id="chon">
+      <h2>Chọn bài tập</h2>
+      <div id="bai"></div>
+      <button class="nut nho" data-k="canh">Canh nhịp <small id="bu"></small></button>
+      <button class="nut nho" data-k="to">Toàn màn hình</button>
+    </div>
+  </section>
+
+  <div id="hud" hidden>
+    <div class="o trai"><small>Điểm</small><b id="diem">0</b><em id="nhan"></em><small>Calo ước tính</small><b id="calo">0,0</b></div>
+    <div class="o phai"><small>Còn lại</small><b id="gio">3:00</b><small id="hiep"></small><p id="tenhiep"></p></div>
+    <div id="combo"><b id="so">0</b><span>COMBO</span><div><i id="thanh"></i></div></div>
+    <div id="kqT" class="kq"></div><div id="kqP" class="kq"></div>
+  </div>
+  <div id="loi" hidden></div>
+  <div id="bang" hidden></div>
+
+  <section id="dung" class="man lop" hidden>
+    <div class="hop"><h2 id="lydo">Tạm dừng</h2><p id="lydo2"></p>
+      <button class="nut" data-k="tiep">Chơi tiếp</button><button class="nut" data-k="lai">Chơi lại từ đầu</button><button class="nut" data-k="sanh">Về phòng chờ</button></div>
+  </section>
+  <section id="xong" class="man" hidden>
+    <div class="hop"><h2 id="tenxong"></h2><div id="sao"></div><div id="bangdiem"></div>
+      <button class="nut" data-k="lai">Tập lại</button><button class="nut" data-k="sanh">Về phòng chờ</button></div>
+  </section>
+  <div id="bao" hidden></div>
+</div>
+<script src="../chung/ketnoi.js"></script>
+<script src="js/am-thanh.js"></script>
+<script src="js/bai-tap.js"></script>
+<script src="js/ve.js"></script>
+<script src="js/tivi.js"></script>
+</body>
+</html>

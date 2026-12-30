@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#10303a">
+<title>Găng đấm</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="../chung/font.css">
+<link rel="stylesheet" href="dienthoai.css">
+</head>
+<body>
+<main id="dau">
+  <h1>Boxing Nhịp Điệu</h1>
+  <p id="tt">Đang nối với tivi…</p>
+  <form id="nhap" hidden><label for="ma">Mã phòng trên tivi</label><input id="ma" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Vào phòng</button></form>
+  <button id="bat">BẬT CẢM BIẾN<br>&amp; ĐEO GĂNG</button>
+  <p id="nhac">Cầm điện thoại thật chắc trong lòng bàn tay, có dây đeo càng tốt. Đứng cách tivi và mọi người ít nhất một sải tay.</p>
+</main>
+<main id="gang" hidden>
+  <div id="tren"><b id="vai">Tay phải</b><span id="mang"></span></div>
+  <svg id="hinh" viewBox="0 0 200 210" aria-hidden="true"><path d="M52 150h96v42a10 10 0 0 1-10 10H62a10 10 0 0 1-10-10z" fill="#fff"/><path d="M42 146C10 96 20 14 94 12c74-2 98 62 76 116-6 16-14 26-34 26H62c-10 0-16-2-20-8z" fill="none" stroke="#fff" stroke-width="13" stroke-linejoin="round"/><path d="M166 116c-42 14-66-6-54-34 14-26 58-24 66 0" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/></svg>
+  <div id="kq">Đấm thử một cú!</div>
+  <div id="phim">
+    <div class="h"><button data-k="len">▲</button><button data-k="ok" class="ok">OK</button><button data-k="xuong">▼</button></div>
+    <div class="h"><button id="doi">Đổi tay</button><button id="nhay">Độ nhạy: Vừa</button></div>
+  </div>
+  <button id="dung" hidden>Giữ để tạm dừng</button>
+</main>
+<script src="../chung/ketnoi.js"></script>
+<script src="../chung/cambien.js"></script>
+<script src="js/cu-dam.js"></script>
+<script src="js/dien-thoai.js"></script>
+</body>
+</html>

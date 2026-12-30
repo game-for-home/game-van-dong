@@ -1,0 +1,1 @@
+Giọng đọc tạo bằng Piper, mẫu giọng vi_VN-vais1000-medium (dữ liệu VAIS-1000, giấy phép CC BY 4.0), đã chỉnh cao độ.
